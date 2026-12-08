@@ -1,7 +1,14 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { apurarPerimetro, distanciaEmMetros, lerCoordenada, RAIO_MAXIMO, RAIO_MINIMO } from '../geolocalizacao.js';
+import {
+    apurarPerimetro,
+    distanciaEmMetros,
+    lerCoordenada,
+    RAIO_MAXIMO,
+    RAIO_MINIMO,
+    raioValido,
+} from '../geolocalizacao.js';
 
 const SAO_PAULO = { latitude: -23.5505, longitude: -46.6333 };
 const RIO = { latitude: -22.9068, longitude: -43.1729 };
@@ -109,4 +116,55 @@ test('lerCoordenada recusa coordenada incompleta, fora da faixa ou textual', () 
 test('faixa de raio vai de 100 a 150 metros', () => {
     assert.equal(RAIO_MINIMO, 100);
     assert.equal(RAIO_MAXIMO, 150);
+});
+
+test('um grau de latitude equivale a cerca de 111 km', () => {
+    const metros = distanciaEmMetros({ latitude: 0, longitude: 0 }, { latitude: 1, longitude: 0 });
+    assert.ok(metros > 111000 && metros < 111400, `recebido ${metros}`);
+});
+
+test('um grau de longitude no equador equivale a cerca de 111 km', () => {
+    const metros = distanciaEmMetros({ latitude: 0, longitude: 0 }, { latitude: 0, longitude: 1 });
+    assert.ok(metros > 111100 && metros < 111500, `recebido ${metros}`);
+});
+
+test('distância atravessa o antimeridiano sem dar a volta ao mundo', () => {
+    const metros = distanciaEmMetros(
+        { latitude: 0, longitude: 179.9 },
+        { latitude: 0, longitude: -179.9 }
+    );
+    assert.ok(metros > 22000 && metros < 22500, `recebido ${metros}`);
+});
+
+test('lerCoordenada aceita os limites exatos de latitude e longitude', () => {
+    for (const [latitude, longitude] of [
+        [90, 180],
+        [-90, -180],
+        [0, 0],
+    ]) {
+        const { coordenada } = lerCoordenada({ latitude, longitude });
+        assert.deepEqual(coordenada, { latitude, longitude, precisaoMetros: 0 });
+    }
+});
+
+test('lerCoordenada recusa número textual e valor infinito', () => {
+    assert.ok(lerCoordenada({ latitude: '-23.5', longitude: -46.6 }).erro);
+    assert.ok(lerCoordenada({ latitude: -23.5, longitude: '-46.6' }).erro);
+    assert.ok(lerCoordenada({ latitude: Infinity, longitude: -46.6 }).erro);
+    assert.ok(lerCoordenada({ latitude: NaN, longitude: -46.6 }).erro);
+});
+
+test('lerCoordenada converte precisão textual numérica', () => {
+    const { coordenada } = lerCoordenada({ latitude: -23.5, longitude: -46.6, precisaoMetros: '50' });
+    assert.equal(coordenada.precisaoMetros, 50);
+    assert.ok(lerCoordenada({ latitude: -23.5, longitude: -46.6, precisaoMetros: Infinity }).erro);
+});
+
+test('raioValido aceita as bordas e recusa fora delas', () => {
+    assert.equal(raioValido(100), true);
+    assert.equal(raioValido(150), true);
+    assert.equal(raioValido(99.9), false);
+    assert.equal(raioValido(150.1), false);
+    assert.equal(raioValido('120'), true);
+    assert.equal(raioValido('x'), false);
 });
