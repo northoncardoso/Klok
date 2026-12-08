@@ -12,7 +12,13 @@ import { codigoEmpresa, senha as senhaDe } from '../validacao.js';
  * @param {object} deps gerenciador, gerador de token de empresa, envio de email e log do painel
  * @returns {object} controladores de senha, impersonação, funcionário, pedido e empresa
  */
-export function criarEscritasAdmin({ gerenciador, gerarTokenEmpresa, enviarEmail, registrar = console.log }) {
+export function criarEscritasAdmin({
+    gerenciador,
+    gerarTokenEmpresa,
+    enviarEmail,
+    registrar = console.log,
+    auditar = () => {},
+}) {
     /** Abrir o banco da empresa permitindo desativada e nunca criando banco ausente. */
     function abrirParaAdmin(codigo) {
         return gerenciador.abrir(codigoEmpresa(codigo), {
@@ -282,6 +288,14 @@ export function criarEscritasAdmin({ gerenciador, gerarTokenEmpresa, enviarEmail
         }
         const resultado = gerenciador.apagar(codigo);
         if (resultado.erro) return res.status(resultado.status).json({ erro: resultado.erro });
+        auditar({
+            autorTipo: 'admin',
+            autorId: req.admin?.id,
+            autor: req.admin?.usuario,
+            empresa: codigo,
+            acao: 'empresa.apagar',
+            alvo: codigo,
+        });
         res.status(204).end();
     }
 

@@ -14,7 +14,7 @@ const STATUS_PEDIDO_LOCAL = ['pendente', 'aprovado', 'recusado'];
  * @param {object} deps gerenciador de bancos, que resolve o banco de cada empresa
  * @returns {object} controladores resumo, listas e estado do banco
  */
-export function criarConsultasAdmin({ gerenciador }) {
+export function criarConsultasAdmin({ gerenciador, auditar = () => {} }) {
     /** Abrir o banco da empresa permitindo desativada, porque o painel precisa inspecionar empresa desligada, e sem criar arquivo ausente. */
     function abrirParaAdmin(codigo) {
         return gerenciador.abrir(codigoEmpresa(codigo), {
@@ -36,6 +36,16 @@ export function criarConsultasAdmin({ gerenciador }) {
     function resumo(req, res) {
         const aberta = abrirParaAdmin(req.params.codigo);
         if (!responderAbertura(res, aberta)) return;
+        if (aberta.empresa.desativadaEm) {
+            auditar({
+                autorTipo: 'admin',
+                autorId: req.admin?.id,
+                autor: req.admin?.usuario,
+                empresa: aberta.empresa.codigo,
+                acao: 'empresa.abrir_desativada',
+                alvo: aberta.empresa.codigo,
+            });
+        }
         res.json({
             codigo: aberta.empresa.codigo,
             nome: aberta.empresa.nome,
