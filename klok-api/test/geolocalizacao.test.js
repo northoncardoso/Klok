@@ -168,3 +168,89 @@ test('raioValido aceita as bordas e recusa fora delas', () => {
     assert.equal(raioValido('120'), true);
     assert.equal(raioValido('x'), false);
 });
+
+const LOCAL_DO_TESTE = { id: 1, latitude: -23.5505, longitude: -46.6333, raioMetros: 150 };
+
+test('um milímetro dentro da borda conta como dentro', () => {
+    const coordenada = { latitude: -23.5505 + 0.0009, longitude: -46.6333 };
+    const distancia = distanciaEmMetros(coordenada, LOCAL_DO_TESTE);
+    const resultado = apurarPerimetro([LOCAL_DO_TESTE], {
+        ...coordenada,
+        precisaoMetros: LOCAL_DO_TESTE.raioMetros - distancia - 0.001,
+    });
+
+    assert.ok(distancia < LOCAL_DO_TESTE.raioMetros, 'a coordenada precisa começar dentro');
+    assert.equal(resultado.dentroPerimetro, 1);
+});
+
+test('um milímetro além da borda conta como fora', () => {
+    const coordenada = { latitude: -23.5505 + 0.0018, longitude: -46.6333 };
+    const distancia = distanciaEmMetros(coordenada, LOCAL_DO_TESTE);
+    const resultado = apurarPerimetro([LOCAL_DO_TESTE], {
+        ...coordenada,
+        precisaoMetros: distancia - LOCAL_DO_TESTE.raioMetros - 0.001,
+    });
+
+    assert.ok(distancia > LOCAL_DO_TESTE.raioMetros, 'a coordenada precisa começar fora');
+    assert.equal(resultado.dentroPerimetro, 0);
+});
+
+test('precisão que cruza a borda deixa o resultado indeterminado', () => {
+    const coordenada = { latitude: -23.5505 + 0.0018, longitude: -46.6333 };
+    const distancia = distanciaEmMetros(coordenada, LOCAL_DO_TESTE);
+    const resultado = apurarPerimetro([LOCAL_DO_TESTE], {
+        ...coordenada,
+        precisaoMetros: distancia - LOCAL_DO_TESTE.raioMetros + 0.001,
+    });
+
+    assert.ok(distancia > LOCAL_DO_TESTE.raioMetros, 'a coordenada precisa começar fora');
+    assert.equal(resultado.dentroPerimetro, null);
+});
+
+test('entre dois locais dentro vence o mais próximo', () => {
+    const perto = { id: 1, latitude: -23.5505, longitude: -46.6333, raioMetros: 150 };
+    const umPoucoLonge = { id: 2, latitude: -23.5512, longitude: -46.6333, raioMetros: 150 };
+    const resultado = apurarPerimetro([umPoucoLonge, perto], {
+        ...perto,
+        precisaoMetros: 5,
+    });
+
+    assert.equal(resultado.localId, 1);
+    assert.equal(resultado.dentroPerimetro, 1);
+});
+
+test('entre dois locais fora vence o mais próximo', () => {
+    const longe = { id: 1, latitude: -23.6, longitude: -46.7, raioMetros: 150 };
+    const perto = { id: 2, latitude: -23.56, longitude: -46.64, raioMetros: 150 };
+    const resultado = apurarPerimetro([longe, perto], {
+        latitude: -23.5505,
+        longitude: -46.6333,
+        precisaoMetros: 5,
+    });
+
+    assert.equal(resultado.localId, 2);
+    assert.equal(resultado.dentroPerimetro, 0);
+});
+
+test('local com coordenada ou raio inválido é ignorado', () => {
+    const quebrado = { id: 1, latitude: null, longitude: -46.6, raioMetros: 150 };
+    const semRaio = { id: 2, latitude: -23.5, longitude: -46.6, raioMetros: 'x' };
+    const valido = { id: 3, latitude: -23.5505, longitude: -46.6333, raioMetros: 150 };
+
+    assert.equal(
+        apurarPerimetro([quebrado, semRaio, valido], { ...valido, precisaoMetros: 5 }).localId,
+        3
+    );
+    assert.equal(apurarPerimetro([quebrado, semRaio], { ...valido, precisaoMetros: 5 }), null);
+});
+
+test('precisão textual numérica é aceita na apuração', () => {
+    const local = { id: 1, latitude: -23.5505, longitude: -46.6333, raioMetros: 150 };
+    const resultado = apurarPerimetro([local], {
+        latitude: -23.5505 + 0.0018,
+        longitude: -46.6333,
+        precisaoMetros: '100',
+    });
+
+    assert.equal(resultado.precisaoMetros, 100);
+});
