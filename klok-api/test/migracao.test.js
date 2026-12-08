@@ -192,3 +192,24 @@ test('migração 10 preserva pontos existentes', () => {
     assert.equal(banco.userVersion(), 10);
     banco.db.close();
 });
+
+const SEDE = { nome: 'Sede', latitude: -23.5505, longitude: -46.6333, raioMetros: 150 };
+
+test('tabela pontos não guarda latitude nem longitude', () => {
+    const banco = criarBanco(':memory:');
+    const colunas = banco.db.prepare('PRAGMA table_info(pontos)').all().map((c) => c.name);
+
+    assert.equal(colunas.includes('latitude'), false);
+    assert.equal(colunas.includes('longitude'), false);
+    banco.db.close();
+});
+
+test('nome de local ativo é único e pode ser reutilizado depois da remoção', () => {
+    const banco = criarBanco(':memory:');
+    const local = banco.criarLocal(SEDE);
+
+    assert.throws(() => banco.criarLocal(SEDE));
+    banco.removerLocal(local.id);
+    assert.ok(banco.criarLocal(SEDE));
+    banco.db.close();
+});

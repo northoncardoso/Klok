@@ -259,3 +259,18 @@ test('precisão negativa não transforma batida distante em dentro', async (t) =
     assert.equal(ponto.dentroPerimetro, 0);
     assert.equal(ponto.precisaoMetros, 0);
 });
+
+test('coordenada da batida não aparece em nenhuma coluna gravada', async (t) => {
+    const s = await iniciarApp();
+    t.after(() => s.fechar());
+    const token = await criarFuncionarioLogado(s, 'sem-persistencia');
+
+    await bater(s.baseUrl, token, DENTRO);
+
+    const linha = s.banco.db.prepare('SELECT * FROM pontos ORDER BY id DESC LIMIT 1').get();
+    const serializado = JSON.stringify(linha);
+    assert.equal(Object.keys(linha).includes('latitude'), false);
+    assert.equal(Object.keys(linha).includes('longitude'), false);
+    assert.equal(serializado.includes(String(DENTRO.latitude)), false);
+    assert.equal(serializado.includes(String(DENTRO.longitude)), false);
+});
