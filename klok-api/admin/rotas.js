@@ -20,6 +20,7 @@ export function criarRotaAdmin(deps) {
     // Logout só limpa cookie, mas passa pela autenticação para o CSRF valer.
     rota.post('/logout', autenticarAdmin, seguro(c.logout));
     rota.get('/empresas', autenticarAdmin, seguro(c.listarEmpresas));
+    rota.get('/auditoria', autenticarAdmin, seguro(c.listarAuditoria));
     rota.post('/empresas', autenticarAdmin, seguro(c.criarEmpresa));
     rota.patch('/empresas/:codigo', autenticarAdmin, seguro(c.atualizarEmpresa));
     rota.delete('/empresas/:codigo', autenticarAdmin, seguro(c.apagarEmpresa));

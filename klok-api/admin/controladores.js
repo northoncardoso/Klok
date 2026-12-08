@@ -155,7 +155,7 @@ export function criarControladoresAdmin({
         criarEmpresa,
         atualizarEmpresa,
         criarCoordenador,
-        ...criarConsultasAdmin({ gerenciador, auditar }),
+        ...criarConsultasAdmin({ gerenciador, catalogo, auditar }),
         ...criarEscritasAdmin({ gerenciador, gerarTokenEmpresa, enviarEmail, registrar, auditar }),
         ...criarExportacoesAdmin({ gerenciador, auditar }),
     };
