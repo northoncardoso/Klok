@@ -20,6 +20,7 @@ import { criarRotaLocais } from './rotas/locais.js';
 import { criarControladoresAuth } from './controladores/auth.js';
 import { criarRotaAdmin } from './admin/rotas.js';
 import { criarEnviarEmail } from './email.js';
+import { criarAuditor } from './admin/auditoria.js';
 
 const AUD_EMPRESA = 'klok-empresa';
 const AUD_ADMIN = 'klok-admin';
@@ -149,6 +150,9 @@ export function criarApp({ gerenciador, catalogo, clienteGoogle, enviarEmail, li
     const resolverEmpresa = criarResolverEmpresa({ gerenciador });
     const exigirCoordenador = criarExigirCoordenador();
     const enviarEmailFinal = enviarEmail ?? criarEnviarEmail();
+    // A falha de gravação da auditoria vai para o log e não muda a resposta da
+    // operação que já foi concluída.
+    const auditar = criarAuditor({ catalogo, registrar: registrar ?? console.error });
 
     /** Indicar se a API roda em produção, o que liga o HSTS e endurece os headers. */
     const ehProducao = () => process.env.NODE_ENV === 'production';
@@ -182,6 +186,7 @@ export function criarApp({ gerenciador, catalogo, clienteGoogle, enviarEmail, li
         exigirCoordenador,
         enviarEmail: enviarEmailFinal,
         registrar,
+        auditar,
     };
 
     app.use('/api/auth', criarRotaAuth(deps));

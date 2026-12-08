@@ -77,6 +77,57 @@
                 </div>
 
                 <div class="cartao">
+                    <h2>Auditoria</h2>
+                    <p class="dica">
+                        Registro das ações sensíveis, com retenção de 180 dias. Consulta restrita ao admin.
+                    </p>
+
+                    <form id="filtro-auditoria" class="formulario">
+                        <label for="auditoria-empresa">Empresa</label>
+                        <select id="auditoria-empresa">
+                            <option value="">Todas</option>
+                        </select>
+
+                        <label for="auditoria-autor">Autor</label>
+                        <input id="auditoria-autor" maxlength="120" placeholder="trecho do usuário" />
+
+                        <label for="auditoria-de">De</label>
+                        <input id="auditoria-de" type="date" />
+
+                        <label for="auditoria-ate">Até</label>
+                        <input id="auditoria-ate" type="date" />
+
+                        <div class="linha-botoes">
+                            <button type="submit">Filtrar</button>
+                            <button id="auditoria-limpar" class="secundario" type="button">Limpar</button>
+                        </div>
+                    </form>
+
+                    <div class="paginacao">
+                        <button id="auditoria-anterior" class="secundario" type="button">Anterior</button>
+                        <p id="auditoria-paginacao" class="dica"></p>
+                        <button id="auditoria-proximo" class="secundario" type="button">Próxima</button>
+                    </div>
+
+                    <div class="tabela-rolagem">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Data</th>
+                                    <th>Empresa</th>
+                                    <th>Autor</th>
+                                    <th>Ação</th>
+                                    <th>Alvo</th>
+                                    <th>Resultado</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabela-auditoria"></tbody>
+                        </table>
+                    </div>
+                    <p id="mensagem-auditoria" class="mensagem" role="alert"></p>
+                </div>
+
+                <div class="cartao">
                     <label for="seletor-empresa">Empresa em atendimento</label>
                     <select id="seletor-empresa"></select>
                 </div>

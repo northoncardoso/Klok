@@ -43,7 +43,12 @@ function escaparHtml(valor) {
  * @param {object} deps Dependências com gerarTokenEmpresa, googleClient e enviarEmail.
  * @returns {object} Controladores de autenticação prontos para as rotas.
  */
-export function criarControladoresAuth({ gerarTokenEmpresa, googleClient, enviarEmail }) {
+export function criarControladoresAuth({
+    gerarTokenEmpresa,
+    googleClient,
+    enviarEmail,
+    auditar = () => {},
+}) {
     /**
      * Registrar um pedido de cadastro pendente, sem criar usuário ainda.
      * Responde 201 quando o pedido é gravado, 400 em dados inválidos e 409
@@ -112,6 +117,14 @@ export function criarControladoresAuth({ gerarTokenEmpresa, googleClient, enviar
         const encontrado = banco.validarSenha(usuarioLimpo, senhaLimpa);
         if (encontrado) {
             const token = await gerarTokenEmpresa(encontrado, req.empresa);
+            auditar({
+                empresa: req.empresa,
+                autorTipo: encontrado.tipo,
+                autorId: encontrado.id,
+                autor: encontrado.usuario,
+                acao: 'login.sucesso',
+                alvo: encontrado.usuario,
+            });
             return res.json({
                 token,
                 tipo: encontrado.tipo,
@@ -123,16 +136,44 @@ export function criarControladoresAuth({ gerarTokenEmpresa, googleClient, enviar
 
         const pedido = banco.validarSenhaSolicitacao(usuarioLimpo, senhaLimpa);
         if (pedido?.status === 'pendente') {
+            auditar({
+                empresa: req.empresa,
+                autorTipo: 'anonimo',
+                autor: usuarioLimpo,
+                acao: 'login.falha',
+                alvo: usuarioLimpo,
+                resultado: 'falha',
+                detalhe: 'pendente',
+            });
             return res.status(403).json({
                 erro: 'Seu cadastro está aguardando aprovação de um coordenador da sua empresa.',
             });
         }
         if (pedido?.status === 'recusado') {
+            auditar({
+                empresa: req.empresa,
+                autorTipo: 'anonimo',
+                autor: usuarioLimpo,
+                acao: 'login.falha',
+                alvo: usuarioLimpo,
+                resultado: 'falha',
+                detalhe: 'recusado',
+            });
             return res.status(403).json({
                 erro: 'Seu pedido de cadastro foi recusado. Fale com um coordenador da sua empresa.',
             });
         }
 
+        const existe = !!banco.buscarUsuarioPorLogin(usuarioLimpo);
+        auditar({
+            empresa: req.empresa,
+            autorTipo: 'anonimo',
+            autor: usuarioLimpo,
+            acao: 'login.falha',
+            alvo: usuarioLimpo,
+            resultado: 'falha',
+            detalhe: existe ? 'senha' : 'inexistente',
+        });
         return res.status(401).json({ erro: 'Usuário ou senha incorretos' });
     }
 
@@ -148,6 +189,7 @@ export function criarControladoresAuth({ gerarTokenEmpresa, googleClient, enviar
         const banco = req.banco;
         const idToken = texto(req.body?.idToken, 'token');
         if (!idToken) return res.status(400).json({ erro: 'Token do Google ausente' });
+        let emailTentado = '';
         try {
             const ticket = await googleClient.verifyIdToken({
                 idToken,
@@ -157,14 +199,42 @@ export function criarControladoresAuth({ gerarTokenEmpresa, googleClient, enviar
             const sub = texto(payload?.sub, 'usuario');
             const nomeGoogle = texto(payload?.name, 'nome');
             const email = emailNormalizado(payload?.email);
-            if (!sub) return res.status(401).json({ erro: 'Falha na autenticação com Google' });
+            emailTentado = email;
+            if (!sub) {
+                auditar({
+                    empresa: req.empresa,
+                    autorTipo: 'anonimo',
+                    autor: emailTentado || 'google',
+                    acao: 'login.falha',
+                    resultado: 'falha',
+                    detalhe: 'google',
+                });
+                return res.status(401).json({ erro: 'Falha na autenticação com Google' });
+            }
             if (!emailValido(email)) {
+                auditar({
+                    empresa: req.empresa,
+                    autorTipo: 'anonimo',
+                    autor: emailTentado || 'google',
+                    acao: 'login.falha',
+                    resultado: 'falha',
+                    detalhe: 'email',
+                });
                 return res.status(400).json({ erro: 'Sua conta Google não devolveu um email válido' });
             }
 
             const usuario = banco.buscarUsuarioPorGoogleId(sub);
             if (usuario) {
                 const token = await gerarTokenEmpresa(usuario, req.empresa);
+                auditar({
+                    empresa: req.empresa,
+                    autorTipo: usuario.tipo,
+                    autorId: usuario.id,
+                    autor: usuario.usuario,
+                    acao: 'login.sucesso',
+                    alvo: usuario.usuario,
+                    detalhe: 'google',
+                });
                 return res.json({
                     token,
                     tipo: usuario.tipo,
@@ -176,16 +246,40 @@ export function criarControladoresAuth({ gerarTokenEmpresa, googleClient, enviar
 
             const pedido = banco.buscarSolicitacaoPorGoogleId(sub);
             if (pedido?.status === 'pendente') {
+                auditar({
+                    empresa: req.empresa,
+                    autorTipo: 'anonimo',
+                    autor: email,
+                    acao: 'login.falha',
+                    resultado: 'falha',
+                    detalhe: 'pendente',
+                });
                 return res.status(403).json({
                     erro: 'Seu cadastro está aguardando aprovação de um coordenador da sua empresa.',
                 });
             }
             if (pedido?.status === 'recusado') {
+                auditar({
+                    empresa: req.empresa,
+                    autorTipo: 'anonimo',
+                    autor: email,
+                    acao: 'login.falha',
+                    resultado: 'falha',
+                    detalhe: 'recusado',
+                });
                 return res.status(403).json({
                     erro: 'Seu pedido de cadastro foi recusado. Fale com um coordenador da sua empresa.',
                 });
             }
             if (pedido) {
+                auditar({
+                    empresa: req.empresa,
+                    autorTipo: 'anonimo',
+                    autor: email,
+                    acao: 'login.falha',
+                    resultado: 'falha',
+                    detalhe: 'decidido',
+                });
                 return res.status(403).json({
                     erro: 'Seu pedido de cadastro já foi decidido. Fale com um coordenador da sua empresa.',
                 });
@@ -209,10 +303,26 @@ export function criarControladoresAuth({ gerarTokenEmpresa, googleClient, enviar
                 identificacao: `conta Google ${email}`,
                 email,
             });
+            auditar({
+                empresa: req.empresa,
+                autorTipo: 'anonimo',
+                autor: email,
+                acao: 'login.falha',
+                resultado: 'falha',
+                detalhe: 'cadastro',
+            });
             return res.status(403).json({
                 erro: 'Seu cadastro está aguardando aprovação de um coordenador da sua empresa.',
             });
         } catch {
+            auditar({
+                empresa: req.empresa,
+                autorTipo: 'anonimo',
+                autor: emailTentado || 'google',
+                acao: 'login.falha',
+                resultado: 'falha',
+                detalhe: 'google',
+            });
             res.status(401).json({ erro: 'Falha na autenticação com Google' });
         }
     }

@@ -3,9 +3,17 @@ import { existsSync, mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
 
 import { criarHashSenha, verificarSenha } from '../senha.js';
-import { emailNormalizado, emailValido, semCaractereDeControle, texto } from '../validacao.js';
+import {
+    codigoEmpresa,
+    emailNormalizado,
+    emailValido,
+    semCaractereDeControle,
+    texto,
+} from '../validacao.js';
 
 export const CODIGO_EMPRESA = /^[A-Z][A-Z0-9]{1,19}$/;
+
+export const RETENCAO_AUDITORIA_DIAS = 180;
 
 const MINIMO_SENHA_ADMIN = 8;
 
@@ -40,6 +48,28 @@ export const MIGRACOES_CATALOGO = [
                 email TEXT NOT NULL DEFAULT '',
                 criadoEm TEXT NOT NULL
             );
+        `,
+    },
+    {
+        versao: 3,
+        nome: 'cria a auditoria',
+        sql: `
+            CREATE TABLE IF NOT EXISTS auditoria (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                empresa TEXT,
+                autorTipo TEXT NOT NULL,
+                autorId INTEGER,
+                autor TEXT NOT NULL,
+                acao TEXT NOT NULL,
+                alvo TEXT,
+                alvoId INTEGER,
+                resultado TEXT NOT NULL,
+                detalhe TEXT,
+                criadoEm TEXT NOT NULL
+            );
+            CREATE INDEX IF NOT EXISTS auditoria_criadoEm ON auditoria (criadoEm);
+            CREATE INDEX IF NOT EXISTS auditoria_empresa_criadoEm ON auditoria (empresa, criadoEm);
+            CREATE INDEX IF NOT EXISTS auditoria_autor_criadoEm ON auditoria (autor, criadoEm);
         `,
     },
 ];
@@ -88,6 +118,12 @@ export function abrirCatalogo(caminho = 'catalogo.db') {
     }
 
     aplicarMigracoes();
+
+    try {
+        expurgarAuditoria();
+    } catch {
+        // O expurgo não pode impedir a abertura do catálogo.
+    }
 
     /** Buscar a linha crua do admin pelo usuário, já com o hash de senha. */
     function linhaAdminPorLogin(usuario) {
@@ -229,6 +265,113 @@ export function abrirCatalogo(caminho = 'catalogo.db') {
         return db.prepare('DELETE FROM empresas WHERE codigo = ?').run(codigo).changes > 0;
     }
 
+    const TIPOS_AUTOR = ['admin', 'coordenador', 'funcionario', 'anonimo'];
+    const RESULTADOS_AUDITORIA = ['sucesso', 'falha'];
+
+    /** Aparar e limitar um texto curto da auditoria. */
+    function textoCurto(valor, max) {
+        if (typeof valor !== 'string') return '';
+        const limpo = valor.trim();
+        return limpo.length > max ? limpo.slice(0, max) : limpo;
+    }
+
+    /** Converter um id opcional em inteiro positivo ou null. */
+    function idOpcional(valor) {
+        const numero = Number(valor);
+        return Number.isInteger(numero) && numero > 0 ? numero : null;
+    }
+
+    /** Buscar uma linha da auditoria pelo id. */
+    function buscarAuditoriaPorId(id) {
+        return db.prepare('SELECT * FROM auditoria WHERE id = ?').get(id);
+    }
+
+    /**
+     * Gravar uma linha da trilha de auditoria.
+     * @param {object} dados empresa, autor, ação, alvo, resultado e detalhe
+     * @returns {object} a linha gravada
+     */
+    function registrarAuditoria(dados = {}) {
+        const acao = textoCurto(dados.acao, 60);
+        if (!acao) throw new Error('Ação da auditoria é obrigatória');
+
+        const autorTipo = TIPOS_AUTOR.includes(dados.autorTipo) ? dados.autorTipo : 'anonimo';
+        const resultado = RESULTADOS_AUDITORIA.includes(dados.resultado)
+            ? dados.resultado
+            : 'sucesso';
+        const empresa = dados.empresa ? codigoEmpresa(dados.empresa) || null : null;
+
+        const r = db
+            .prepare(
+                `INSERT INTO auditoria
+                    (empresa, autorTipo, autorId, autor, acao, alvo, alvoId, resultado, detalhe, criadoEm)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+            )
+            .run(
+                empresa,
+                autorTipo,
+                idOpcional(dados.autorId),
+                textoCurto(dados.autor, 120),
+                acao,
+                textoCurto(dados.alvo, 120) || null,
+                idOpcional(dados.alvoId),
+                resultado,
+                textoCurto(dados.detalhe, 200) || null,
+                agora()
+            );
+        return buscarAuditoriaPorId(r.lastInsertRowid);
+    }
+
+    /**
+     * Listar a trilha com filtros opcionais, do mais recente para o mais antigo.
+     * @param {object} filtros empresa, autor, de, ate, limite e pagina
+     * @returns {object} itens da página e total do filtro
+     */
+    function listarAuditoria({ empresa, autor, de, ate, limite = 50, pagina = 1 } = {}) {
+        const condicoes = [];
+        const valores = [];
+
+        if (empresa) {
+            condicoes.push('empresa = ?');
+            valores.push(codigoEmpresa(empresa));
+        }
+        if (autor) {
+            condicoes.push('LOWER(autor) LIKE ?');
+            valores.push(`%${String(autor).trim().toLowerCase()}%`);
+        }
+        if (de) {
+            condicoes.push('criadoEm >= ?');
+            valores.push(`${de}T00:00:00.000Z`);
+        }
+        if (ate) {
+            condicoes.push('criadoEm <= ?');
+            valores.push(`${ate}T23:59:59.999Z`);
+        }
+
+        const where = condicoes.length ? `WHERE ${condicoes.join(' AND ')}` : '';
+        const total = Number(
+            db.prepare(`SELECT COUNT(*) AS total FROM auditoria ${where}`).get(...valores).total
+        );
+
+        const limiteSeguro = Math.min(Math.max(Number(limite) || 50, 1), 200);
+        const paginaSegura = Math.max(Number(pagina) || 1, 1);
+        const itens = db
+            .prepare(
+                `SELECT * FROM auditoria ${where}
+                 ORDER BY criadoEm DESC, id DESC
+                 LIMIT ? OFFSET ?`
+            )
+            .all(...valores, limiteSeguro, (paginaSegura - 1) * limiteSeguro);
+
+        return { itens, total };
+    }
+
+    /** Apagar os registros da auditoria anteriores ao prazo de retenção. */
+    function expurgarAuditoria(dias = RETENCAO_AUDITORIA_DIAS) {
+        const limite = new Date(Date.now() - dias * 24 * 60 * 60 * 1000).toISOString();
+        return db.prepare('DELETE FROM auditoria WHERE criadoEm < ?').run(limite).changes;
+    }
+
     return {
         db,
         /** Fechar a conexão do catálogo e liberar o arquivo. */
@@ -246,5 +389,9 @@ export function abrirCatalogo(caminho = 'catalogo.db') {
         criarEmpresa,
         atualizarEmpresa,
         apagarEmpresa,
+        registrarAuditoria,
+        buscarAuditoriaPorId,
+        listarAuditoria,
+        expurgarAuditoria,
     };
 }

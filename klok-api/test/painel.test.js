@@ -86,3 +86,29 @@ test('painel tem os botões de suporte', async (t) => {
         assert.match(html, new RegExp(`id="${id}"`));
     }
 });
+
+test('painel tem a seção de auditoria', async (t) => {
+    const s = await iniciarApp();
+    t.after(() => s.fechar());
+    const html = await (await fetch(`${s.baseUrl}/admin`)).text();
+    for (const id of [
+        'filtro-auditoria',
+        'auditoria-empresa',
+        'auditoria-autor',
+        'auditoria-de',
+        'auditoria-ate',
+        'auditoria-limpar',
+        'auditoria-anterior',
+        'auditoria-proximo',
+        'auditoria-paginacao',
+        'tabela-auditoria',
+        'mensagem-auditoria',
+    ]) {
+        assert.match(html, new RegExp(`id="${id}"`));
+    }
+
+    const js = await (await fetch(`${s.baseUrl}/admin/admin.js`)).text();
+    assert.match(js, /carregarAuditoria/);
+    assert.match(js, /limparFiltrosAuditoria/);
+    assert.match(js, /desenharSeletorAuditoriaEmpresas/);
+});

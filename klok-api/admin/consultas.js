@@ -1,6 +1,7 @@
 import { statSync } from 'node:fs';
 
 import { codigoEmpresa } from '../validacao.js';
+import { codigoValido } from './catalogo.js';
 import { dataIso, inteiroPositivo, paginacao } from './validacao-painel.js';
 
 const STATUS_SOLICITACAO = ['pendente', 'aprovado', 'recusado'];
@@ -14,7 +15,7 @@ const STATUS_PEDIDO_LOCAL = ['pendente', 'aprovado', 'recusado'];
  * @param {object} deps gerenciador de bancos, que resolve o banco de cada empresa
  * @returns {object} controladores resumo, listas e estado do banco
  */
-export function criarConsultasAdmin({ gerenciador }) {
+export function criarConsultasAdmin({ gerenciador, catalogo, auditar = () => {} }) {
     /** Abrir o banco da empresa permitindo desativada, porque o painel precisa inspecionar empresa desligada, e sem criar arquivo ausente. */
     function abrirParaAdmin(codigo) {
         return gerenciador.abrir(codigoEmpresa(codigo), {
@@ -36,6 +37,16 @@ export function criarConsultasAdmin({ gerenciador }) {
     function resumo(req, res) {
         const aberta = abrirParaAdmin(req.params.codigo);
         if (!responderAbertura(res, aberta)) return;
+        if (aberta.empresa.desativadaEm) {
+            auditar({
+                autorTipo: 'admin',
+                autorId: req.admin?.id,
+                autor: req.admin?.usuario,
+                empresa: aberta.empresa.codigo,
+                acao: 'empresa.abrir_desativada',
+                alvo: aberta.empresa.codigo,
+            });
+        }
         res.json({
             codigo: aberta.empresa.codigo,
             nome: aberta.empresa.nome,
@@ -160,6 +171,48 @@ export function criarConsultasAdmin({ gerenciador }) {
         });
     }
 
+    /**
+     * Listar a trilha de auditoria com filtros de empresa, autor e período,
+     * paginando de 50 em 50, do mais recente para o mais antigo.
+     * @param {object} req query com empresa, autor, de, ate e pagina
+     * @param {object} res itens, pagina, paginas e total
+     */
+    function listarAuditoria(req, res) {
+        const empresa = req.query.empresa ? codigoEmpresa(req.query.empresa) : null;
+        if (req.query.empresa && !codigoValido(empresa)) {
+            return res.status(400).json({ erro: 'Empresa inválida' });
+        }
+        const de = req.query.de ? dataIso(req.query.de) : null;
+        if (req.query.de && de === null) {
+            return res.status(400).json({ erro: 'Data inicial inválida' });
+        }
+        const ate = req.query.ate ? dataIso(req.query.ate) : null;
+        if (req.query.ate && ate === null) {
+            return res.status(400).json({ erro: 'Data final inválida' });
+        }
+        const pagina = inteiroPositivo(req.query.pagina, 1);
+        if (req.query.pagina && pagina === null) {
+            return res.status(400).json({ erro: 'Página inválida' });
+        }
+        const autor = typeof req.query.autor === 'string' ? req.query.autor.trim() : '';
+
+        const { itens, total } = catalogo.listarAuditoria({
+            empresa,
+            autor,
+            de,
+            ate,
+            limite: 50,
+            pagina,
+        });
+
+        res.json({
+            itens,
+            pagina,
+            paginas: total === 0 ? 0 : Math.ceil(total / 50),
+            total,
+        });
+    }
+
     return {
         resumo,
         listarCoordenadores,
@@ -168,5 +221,6 @@ export function criarConsultasAdmin({ gerenciador }) {
         listarSolicitacoes,
         listarPedidosLocais,
         infoBanco,
+        listarAuditoria,
     };
 }

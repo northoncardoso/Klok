@@ -40,7 +40,7 @@ git.
 
 ## Como rodar e testar
 
-- Backend: `cd klok-api` e `npm test`. Hoje são 175 testes. Exige Node 22.5 ou mais
+- Backend: `cd klok-api` e `npm test`. Hoje são 246 testes. Exige Node 22.5 ou mais
   novo por causa do `node:sqlite`. Se o Node do sistema for antigo, use
   `mise use node@22` antes.
 - App: `npm run typecheck`. Rodar com `npx expo start` ou `npx expo run:android`.
@@ -71,7 +71,6 @@ git.
 - #20: limpeza menor (console.log, engines, .nvmrc, arquivos .db fora do git).
 - #44: geolocalização na batida de ponto com perímetro por empresa, entregue no
   PR #53, com o mapa pendente na #47.
-- #45: auditoria de ações administrativas, depois da geolocalização.
 - #47: mapa dos perímetros da empresa.
 
 ## Programa de trabalho em andamento
@@ -116,4 +115,12 @@ Ordem aprovada, cada bloco com seu design e seu plano.
   coordenada, o painel aprova e recusa pedidos e o aplicativo exige GPS na batida e
   tem a tela Configuração de Coordenadas. PR #53 mergeado com a CI verde. A primeira
   versão não tem mapa; o mapa dos perímetros permanece na #47.
-- J. Auditoria de ações administrativas (#45), depois da geolocalização.
+- J. Auditoria de ações administrativas (#45). Implementada na branch
+  `feat/auditoria`, com o design em
+  `docs/superpowers/specs/2026-11-26-auditoria-design.md` e o plano em
+  `docs/superpowers/plans/2026-12-08-auditoria.md`. A migração 3 do catálogo criou a
+  tabela `auditoria` com índices em `criadoEm`, `(empresa, criadoEm)` e
+  `(autor, criadoEm)`, a gravação passa pela fachada que engole falha e loga, e o
+  expurgo de 180 dias roda na abertura do catálogo. O painel ganhou a seção
+  Auditoria, global, com filtros por empresa, autor e período e paginação de 50, e
+  a rota `GET /api/admin/auditoria` atende só o admin.

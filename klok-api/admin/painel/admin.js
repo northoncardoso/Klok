@@ -10,6 +10,8 @@ const estado = {
     csrf: '',
     pontosPagina: 1,
     pontosPaginas: 0,
+    auditoriaPagina: 1,
+    auditoriaPaginas: 0,
 };
 
 const FORMATO_DATA_HORA = new Intl.DateTimeFormat('pt-BR', {
@@ -19,6 +21,32 @@ const FORMATO_DATA_HORA = new Intl.DateTimeFormat('pt-BR', {
 });
 
 const FORMATO_NUMERO = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 1 });
+
+const ROTULO_ACAO = {
+    'login.sucesso': 'Login',
+    'login.falha': 'Tentativa de login',
+    'login.admin.sucesso': 'Login do admin',
+    'login.admin.falha': 'Tentativa de login do admin',
+    'admin.impersonar': 'Impersonação',
+    'empresa.criar': 'Criação de empresa',
+    'empresa.renomear': 'Renomeação de empresa',
+    'empresa.desativar': 'Desativação de empresa',
+    'empresa.reativar': 'Reativação de empresa',
+    'empresa.apagar': 'Exclusão de empresa',
+    'empresa.abrir_desativada': 'Abertura de empresa desativada',
+    'coordenador.criar': 'Criação de coordenador',
+    'coordenador.senha': 'Redefinição de senha',
+    'solicitacao.aprovar': 'Aprovação de cadastro',
+    'solicitacao.recusar': 'Recusa de cadastro',
+    'local.aprovar': 'Aprovação de perímetro',
+    'local.recusar': 'Recusa de perímetro',
+    'backup.baixar': 'Download de backup',
+    'backup.restaurar': 'Restauração de backup',
+    'csv.exportar': 'Exportação CSV',
+    'funcionario.excluir': 'Exclusão de funcionário',
+};
+
+const ROTULO_RESULTADO = { sucesso: 'Sucesso', falha: 'Falha' };
 
 // Espelha o mínimo que o backend exige para a senha do coordenador. A checagem
 // local só evita uma ida ao servidor para nada.
@@ -356,6 +384,13 @@ function sair(texto) {
     mostrar(porId('bloco-empresa'), false);
     porId('seletor-empresa').textContent = '';
     porId('lista-empresas').textContent = '';
+    porId('tabela-auditoria').textContent = '';
+    porId('auditoria-paginacao').textContent = '';
+    porId('filtro-auditoria').reset();
+    porId('auditoria-anterior').disabled = true;
+    porId('auditoria-proximo').disabled = true;
+    estado.auditoriaPagina = 1;
+    estado.auditoriaPaginas = 0;
     limparDadosDaEmpresa();
     mensagem('mensagem-login', texto || '', texto ? 'erro' : '');
 
@@ -379,6 +414,7 @@ function entrarNoPainel() {
     porId('login-senha').value = '';
     mensagem('mensagem-login', '');
     carregarEmpresas();
+    carregarAuditoria(1);
 }
 
 /** Preencher o seletor de empresas com as opções do estado, marcando a que está aberta. */
@@ -439,6 +475,28 @@ function desenharEmpresas() {
     }
 
     desenharSeletorEmpresas();
+    desenharSeletorAuditoriaEmpresas();
+}
+
+/** Preencher o seletor de empresas do filtro de auditoria, preservando a escolha atual. */
+function desenharSeletorAuditoriaEmpresas() {
+    const seletor = porId('auditoria-empresa');
+    const atual = seletor.value;
+    seletor.textContent = '';
+
+    const todas = document.createElement('option');
+    todas.value = '';
+    todas.textContent = 'Todas';
+    seletor.append(todas);
+
+    for (const empresa of estado.empresas) {
+        const opcao = document.createElement('option');
+        opcao.value = empresa.codigo;
+        opcao.textContent = `${empresa.codigo}: ${empresa.nome}`;
+        seletor.append(opcao);
+    }
+
+    seletor.value = estado.empresas.some((empresa) => empresa.codigo === atual) ? atual : '';
 }
 
 /** Buscar na lista já carregada a empresa do código informado. */
@@ -1371,6 +1429,70 @@ function atualizarNaLista(empresa) {
     selecionarEmpresa(empresa.codigo);
 }
 
+// A auditoria é global, fora do bloco da empresa em atendimento, porque
+// registra ações de todas as empresas e do próprio admin.
+/**
+ * Buscar a página da trilha de auditoria com os filtros da tela e desenhar a tabela.
+ * @param {number} pagina página pedida, começando em 1
+ */
+async function carregarAuditoria(pagina = 1) {
+    const parametros = new URLSearchParams();
+    const empresa = porId('auditoria-empresa').value;
+    if (empresa) parametros.set('empresa', empresa);
+    const autor = porId('auditoria-autor').value.trim();
+    if (autor) parametros.set('autor', autor);
+    const de = porId('auditoria-de').value;
+    if (de) parametros.set('de', de);
+    const ate = porId('auditoria-ate').value;
+    if (ate) parametros.set('ate', ate);
+    parametros.set('pagina', String(pagina));
+
+    try {
+        const dados = (await api(`/api/admin/auditoria?${parametros}`)) ?? {};
+        const itens = Array.isArray(dados.itens) ? dados.itens : [];
+        const paginas = Number(dados.paginas) || 0;
+        const atual = Number(dados.pagina) || 1;
+        const total = Number(dados.total) || 0;
+
+        estado.auditoriaPagina = atual;
+        estado.auditoriaPaginas = paginas;
+
+        const corpo = porId('tabela-auditoria');
+        corpo.textContent = '';
+        if (itens.length === 0) {
+            linhaVazia(corpo, 6, 'Nenhum registro no filtro.');
+        } else {
+            for (const item of itens) {
+                const linha = document.createElement('tr');
+                linha.append(
+                    celulaTexto(formatarDataHora(item.criadoEm)),
+                    celulaTexto(item.empresa ?? 'Global'),
+                    celulaTexto(item.autor || 'anônimo'),
+                    celulaTexto(ROTULO_ACAO[item.acao] ?? item.acao),
+                    celulaTexto(item.alvo ?? ''),
+                    celulaTexto(ROTULO_RESULTADO[item.resultado] ?? item.resultado)
+                );
+                corpo.append(linha);
+            }
+        }
+
+        porId('auditoria-paginacao').textContent =
+            paginas === 0
+                ? 'Nenhum registro encontrado.'
+                : `Página ${atual} de ${paginas}, ${total === 1 ? '1 registro' : `${total} registros`}.`;
+        porId('auditoria-anterior').disabled = atual <= 1;
+        porId('auditoria-proximo').disabled = paginas === 0 || atual >= paginas;
+    } catch (erro) {
+        mensagem('mensagem-auditoria', erro.message);
+    }
+}
+
+/** Limpar os filtros da auditoria e voltar para a primeira página. */
+function limparFiltrosAuditoria() {
+    porId('filtro-auditoria').reset();
+    carregarAuditoria(1);
+}
+
 /**
  * Buscar a lista de empresas, desenhar a tabela e abrir a empresa que veio no parâmetro da URL.
  */
@@ -1540,6 +1662,23 @@ porId('botao-csv-funcionarios').addEventListener('click', (evento) =>
 porId('botao-csv-pontos').addEventListener('click', (evento) => baixarCsv('pontos', evento.currentTarget));
 
 porId('botao-apagar-empresa').addEventListener('click', (evento) => apagarEmpresa(evento.currentTarget));
+
+porId('filtro-auditoria').addEventListener('submit', (evento) => {
+    evento.preventDefault();
+    carregarAuditoria(1);
+});
+
+porId('auditoria-limpar').addEventListener('click', limparFiltrosAuditoria);
+
+porId('auditoria-anterior').addEventListener('click', () => {
+    if (estado.auditoriaPagina <= 1) return;
+    carregarAuditoria(estado.auditoriaPagina - 1);
+});
+
+porId('auditoria-proximo').addEventListener('click', () => {
+    if (estado.auditoriaPaginas === 0 || estado.auditoriaPagina >= estado.auditoriaPaginas) return;
+    carregarAuditoria(estado.auditoriaPagina + 1);
+});
 
 // O cookie de CSRF sobrevive ao recarregar a página: se ele existe, tentamos
 // abrir o painel direto e o primeiro 401 devolve o login.

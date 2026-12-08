@@ -31,7 +31,7 @@ App React Native (Expo)                 Painel web do admin (/admin)
         ▼                                       ▼
 Backend Node.js/Express (klok-api/)
         │
-        ├── catalogo.db  →  empresas | admins
+        ├── catalogo.db  →  empresas | admins | auditoria
         │
         └── dados/ACME.db, dados/KLOK.db, ...
                 →  usuarios | funcionarios | pontos
@@ -56,9 +56,9 @@ npm start                 # sobe na porta 3000
 ```
 
 O boot exige apenas o `JWT_SECRET`. Os dados ficam em `klok-api/dados/` (ou no
-caminho de `DADOS_DIR`), com um `catalogo.db` para as empresas e os admins e um
-`CODIGO.db` por empresa. Os bancos nascem vazios: não existe coordenador semeado
-nem senha em `.env`.
+caminho de `DADOS_DIR`), com um `catalogo.db` para as empresas, os admins e a
+auditoria, e um `CODIGO.db` por empresa. Os bancos nascem vazios: não existe
+coordenador semeado nem senha em `.env`.
 
 Para trocar a senha de um admin existente:
 
@@ -67,6 +67,12 @@ npm run admin:criar -- --redefinir
 ```
 
 O painel fica em `http://localhost:3000/admin`.
+
+O painel cobre login, empresas, resumo, coordenadores, funcionários, pontos,
+solicitações, perímetros, banco e auditoria. A seção Auditoria é global, com
+filtros por empresa, autor e período, paginação de 50 em 50 e retenção de 180
+dias. Ela registra autor, empresa, ação, alvo, resultado e data das operações
+sensíveis, sem guardar senha, token nem coordenada.
 
 > Antes era usada a variável `SENHA_MESTRE`, que semeava um usuário `mestre` com
 > senha conhecida no `.env`. Isso foi removido: agora o acesso é criado por
@@ -143,6 +149,7 @@ não abre rota de admin, e o de admin (`aud: klok-admin`) não abre rota de empr
 | POST | `/api/admin/empresas` | admin | Cria empresa e o banco dela |
 | PATCH | `/api/admin/empresas/:codigo` | admin | Renomeia, ativa ou desativa |
 | POST | `/api/admin/empresas/:codigo/coordenador` | admin | Cria o primeiro coordenador |
+| GET | `/api/admin/auditoria` | admin | Consulta a trilha de auditoria |
 | POST | `/api/auth/login` | público | Login local na empresa → JWT |
 | POST | `/api/auth/google` | público | Login Google na empresa → JWT |
 | POST | `/api/auth/registrar` | público | Abre pedido de cadastro pendente |
