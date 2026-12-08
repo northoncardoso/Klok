@@ -38,13 +38,22 @@ function temTabelasDaEmpresa(banco) {
  * @param {object} deps gerenciador, usado para abrir o banco e trocar o arquivo
  * @returns {object} controladores de backup, restauração e os dois CSV
  */
-export function criarExportacoesAdmin({ gerenciador }) {
+export function criarExportacoesAdmin({ gerenciador, auditar = () => {} }) {
     /** Abrir o banco da empresa permitindo desativada e sem criar arquivo ausente. */
     function abrirParaAdmin(codigo) {
         return gerenciador.abrir(codigoEmpresa(codigo), {
             permitirDesativada: true,
             criarSeFaltar: false,
         });
+    }
+
+    /** Montar o autor de um registro de auditoria a partir do admin da requisição. */
+    function autorAuditoria(req) {
+        return {
+            autorTipo: 'admin',
+            autorId: req.admin?.id,
+            autor: req.admin?.usuario,
+        };
     }
 
     /** Baixar um backup consistente do banco da empresa, gerado com VACUUM INTO em diretório temporário. */
@@ -64,6 +73,12 @@ export function criarExportacoesAdmin({ gerenciador }) {
         }
 
         const nome = `klok-${aberta.empresa.codigo}-${new Date().toISOString().slice(0, 10)}.db`;
+        auditar({
+            ...autorAuditoria(req),
+            empresa: aberta.empresa.codigo,
+            acao: 'backup.baixar',
+            alvo: aberta.empresa.codigo,
+        });
         // O callback roda no fim do envio e também em erro. É o único ponto em
         // que o diretório temporário pode ser apagado com segurança.
         res.download(arquivo, nome, (erro) => {
@@ -174,7 +189,16 @@ export function criarExportacoesAdmin({ gerenciador }) {
             reaberta = null;
         }
         if (reaberta?.erro) reaberta = null;
-        if (reaberta) return res.json({ sucesso: true, versao: reaberta.banco.userVersion() });
+        if (reaberta) {
+            auditar({
+                ...autorAuditoria(req),
+                empresa: codigo,
+                acao: 'backup.restaurar',
+                alvo: codigo,
+                detalhe: `versão ${reaberta.banco.userVersion()}`,
+            });
+            return res.json({ sucesso: true, versao: reaberta.banco.userVersion() });
+        }
 
         // O arquivo novo já ocupou o lugar, mas não abriu. Aqui o anterior volta
         // a ser o banco da empresa, senão ela ficaria inutilizável e sem caminho
@@ -234,6 +258,12 @@ export function criarExportacoesAdmin({ gerenciador }) {
             );
         }
         enviarCsv(res, nomeDoArquivo(aberta.empresa, 'funcionarios'), linhas);
+        auditar({
+            ...autorAuditoria(req),
+            empresa: aberta.empresa.codigo,
+            acao: 'csv.exportar',
+            alvo: 'funcionarios',
+        });
     }
 
     /**
@@ -291,6 +321,12 @@ export function criarExportacoesAdmin({ gerenciador }) {
             );
         }
         enviarCsv(res, nomeDoArquivo(aberta.empresa, 'pontos'), linhas);
+        auditar({
+            ...autorAuditoria(req),
+            empresa: aberta.empresa.codigo,
+            acao: 'csv.exportar',
+            alvo: 'pontos',
+        });
     }
 
     return { backup, restaurarBackup, exportarFuncionariosCsv, exportarPontosCsv };
