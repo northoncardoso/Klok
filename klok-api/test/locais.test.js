@@ -196,3 +196,77 @@ test('empresa não enxerga pedido de outra', async (t) => {
     const lista = await listar(s.baseUrl, token);
     assert.equal(lista.corpo.pendentes.length, 1);
 });
+
+test('pedido sem coordenada responde 400', async (t) => {
+    const s = await iniciarApp();
+    t.after(() => s.fechar());
+    const token = await logarCoordenador(s);
+
+    const { status, corpo } = await pedir(s.baseUrl, token, {
+        tipo: 'criar',
+        nome: 'Sem coordenada',
+        raioMetros: 120,
+    });
+    assert.equal(status, 400);
+    assert.equal(corpo.erro, 'Coordenada é obrigatória');
+});
+
+test('localId inválido responde 400', async (t) => {
+    const s = await iniciarApp();
+    t.after(() => s.fechar());
+    const token = await logarCoordenador(s);
+
+    for (const localId of [0, -1, 1.5, 'x', undefined]) {
+        const { status } = await pedir(s.baseUrl, token, { ...NOVO, tipo: 'editar', localId });
+        assert.equal(status, 400, `deveria recusar localId ${localId}`);
+    }
+});
+
+test('raio nas bordas 100 e 150 é aceito', async (t) => {
+    const s = await iniciarApp({ semLocal: true });
+    t.after(() => s.fechar());
+    const token = await logarCoordenador(s);
+
+    assert.equal((await pedir(s.baseUrl, token, { ...NOVO, nome: 'Mínimo', raioMetros: 100 })).status, 201);
+    // O pedido de criação pendente bloqueia o segundo, então a segunda borda usa edição de local existente.
+    const local = s.banco.criarLocal({ ...NOVO });
+    const borda = await pedir(s.baseUrl, token, {
+        ...NOVO,
+        tipo: 'editar',
+        localId: local.id,
+        raioMetros: 150,
+    });
+    assert.equal(borda.status, 201);
+});
+
+test('raio logo fora das bordas é recusado', async (t) => {
+    const s = await iniciarApp();
+    t.after(() => s.fechar());
+    const token = await logarCoordenador(s);
+
+    assert.equal((await pedir(s.baseUrl, token, { ...NOVO, raioMetros: 99.9 })).status, 400);
+    assert.equal((await pedir(s.baseUrl, token, { ...NOVO, raioMetros: 150.1 })).status, 400);
+});
+
+test('coordenada textual numérica é recusada no pedido', async (t) => {
+    const s = await iniciarApp();
+    t.after(() => s.fechar());
+    const token = await logarCoordenador(s);
+
+    const { status } = await pedir(s.baseUrl, token, {
+        ...NOVO,
+        latitude: '-23.5489',
+        longitude: '-46.6388',
+    });
+    assert.equal(status, 400);
+});
+
+test('empresa sem perímetro lista arrays vazios', async (t) => {
+    const s = await iniciarApp({ semLocal: true });
+    t.after(() => s.fechar());
+    const token = await logarCoordenador(s);
+
+    const { status, corpo } = await listar(s.baseUrl, token);
+    assert.equal(status, 200);
+    assert.deepEqual(corpo, { locais: [], pendentes: [] });
+});
