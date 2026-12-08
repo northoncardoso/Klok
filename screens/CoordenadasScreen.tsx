@@ -14,6 +14,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { api, mensagemDeErro } from '../api';
 import estilos from '../estilos';
 import { obterCoordenada } from '../localizacao';
+import type { MotivoFalha } from '../localizacao';
 import type { Local, PedidoLocal, PedidoLocalCriar } from '../types';
 
 type CoordenadasScreenProps = {
@@ -31,12 +32,13 @@ const ROTULO_TIPO: Record<PedidoLocal['tipo'], string> = {
 /**
  * Traduzir o motivo da falha de localização para o texto do aviso.
  *
- * @param {'servico' | 'permissao' | 'sinal'} motivo Motivo devolvido por obterCoordenada.
+ * @param {MotivoFalha} motivo Motivo devolvido por obterCoordenada.
  * @returns {string} Frase para o usuário.
  */
-function textoDoMotivo(motivo: 'servico' | 'permissao' | 'sinal'): string {
+function textoDoMotivo(motivo: MotivoFalha): string {
     if (motivo === 'servico') return 'Ative o serviço de localização do aparelho.';
     if (motivo === 'permissao') return 'Permita o acesso à localização do aparelho.';
+    if (motivo === 'precisao') return 'Ative a localização precisa do aparelho.';
     return 'Não foi possível ler o sinal do GPS. Tente de novo.';
 }
 

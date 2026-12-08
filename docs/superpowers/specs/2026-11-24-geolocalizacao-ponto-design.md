@@ -145,11 +145,12 @@ permanecerá válido enquanto o pedido estiver pendente.
 ## Aplicativo
 
 - `expo-location` com precisão alta e tempo limite de 10 segundos por tentativa.
-- Serviço desligado, permissão negada e ausência de sinal terão mensagens
-  específicas.
+- Serviço desligado, permissão negada, permissão aproximada e ausência de sinal
+  terão mensagens específicas.
 - Em caso de ausência de sinal, serão realizadas mais 3 tentativas. Após o
-  insucesso, a batida será registrada e o aplicativo informará "ponto registrado
-  sem coordenada verificada".
+  insucesso, a batida não será registrada. A decisão de 2026-12-08 tornou a
+  localização obrigatória e substituiu o registro sem coordenada, conforme
+  `2026-12-08-geolocalizacao-obrigatoria-design.md`.
 - O serviço desligado abrirá modal com botão para as configurações do sistema.
 - Empresa sem perímetro exibirá a mensagem recebida na resposta 409.
 - A tela Configuração de Coordenadas estará disponível apenas ao coordenador e
