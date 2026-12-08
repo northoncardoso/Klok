@@ -198,6 +198,16 @@ button.perigo:hover {
     margin: 0.75rem 0 0;
 }
 
+.linha-botoes {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 0.25rem;
+}
+
+.linha-botoes button {
+    margin-top: 0;
+}
+
 .paginacao p {
     margin: 0;
 }
