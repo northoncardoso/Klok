@@ -20,7 +20,7 @@
       [
         "expo-location",
         {
-          "locationAlwaysAndWhenInUsePermission": "O Klok usa sua localização apenas para confirmar a batida de ponto."
+          "locationWhenInUsePermission": "O Klok usa sua localização apenas para confirmar a batida de ponto."
         }
       ]
     ],
