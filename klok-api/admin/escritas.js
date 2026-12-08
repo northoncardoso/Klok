@@ -36,6 +36,15 @@ export function criarEscritasAdmin({
         return true;
     }
 
+    /** Montar o autor de um registro de auditoria a partir do admin da requisição. */
+    function autorAuditoria(req) {
+        return {
+            autorTipo: 'admin',
+            autorId: req.admin?.id,
+            autor: req.admin?.usuario,
+        };
+    }
+
     // Só coordenador pode ser alvo: o painel nunca impersona funcionário, e
     // responder 404 evita confirmar que o id existe com outro papel.
     /** Buscar o usuário do banco da empresa e devolver apenas se ele for coordenador. */
@@ -62,6 +71,13 @@ export function criarEscritasAdmin({
         // atualizarSenha sobe a senhaVersao, então os tokens antigos do
         // coordenador caem no próximo pedido.
         aberta.banco.atualizarSenha(coordenador.id, aberta.banco.criarHashSenha(senha));
+        auditar({
+            ...autorAuditoria(req),
+            empresa: aberta.empresa.codigo,
+            acao: 'coordenador.senha',
+            alvo: coordenador.usuario,
+            alvoId: coordenador.id,
+        });
         res.status(204).end();
     }
 
@@ -77,6 +93,13 @@ export function criarEscritasAdmin({
         registrar(
             `[klok] admin ${req.admin?.usuario ?? '?'} impersonou ${coordenador.usuario} na empresa ${aberta.empresa.codigo}`
         );
+        auditar({
+            ...autorAuditoria(req),
+            empresa: aberta.empresa.codigo,
+            acao: 'admin.impersonar',
+            alvo: coordenador.usuario,
+            alvoId: coordenador.id,
+        });
         res.json({
             token,
             empresa: aberta.empresa.codigo,
@@ -118,14 +141,25 @@ export function criarEscritasAdmin({
         const aberta = abrirParaAdmin(req.params.codigo);
         if (!responderAbertura(res, aberta)) return;
 
+        const id = Number(req.params.id);
+        // O nome precisa ser lido antes, porque a exclusão apaga a linha.
+        const funcionario = aberta.banco.buscarFuncionario(id);
+
         // apagarFuncionario do banco remove pontos e usuário na mesma transação.
-        const resultado = aberta.banco.apagarFuncionario(Number(req.params.id));
+        const resultado = aberta.banco.apagarFuncionario(id);
         if (resultado.motivo === 'coordenador') {
             return res.status(409).json({ erro: 'Coordenador não pode ser apagado como funcionário' });
         }
         if (!resultado.apagou) {
             return res.status(404).json({ erro: 'Funcionário não encontrado' });
         }
+        auditar({
+            ...autorAuditoria(req),
+            empresa: aberta.empresa.codigo,
+            acao: 'funcionario.excluir',
+            alvo: funcionario?.nome ?? String(id),
+            alvoId: id,
+        });
         res.status(204).end();
     }
 
@@ -140,6 +174,8 @@ export function criarEscritasAdmin({
         if (!Number.isInteger(id) || id <= 0) {
             return res.status(404).json({ erro: 'Pedido não encontrado' });
         }
+        // O alvo é lido antes, porque o serviço não devolve o pedido.
+        const pedido = aberta.banco.buscarSolicitacaoPorId(id);
         const resultado = await aprovarPedido({
             banco: aberta.banco,
             empresa: aberta.empresa.codigo,
@@ -147,6 +183,13 @@ export function criarEscritasAdmin({
             enviarEmail,
         });
         if (resultado.erro) return res.status(resultado.status).json({ erro: resultado.erro });
+        auditar({
+            ...autorAuditoria(req),
+            empresa: aberta.empresa.codigo,
+            acao: 'solicitacao.aprovar',
+            alvo: pedido?.usuario ?? pedido?.email ?? String(id),
+            alvoId: id,
+        });
         res.status(201).json(resultado.funcionario);
     }
 
@@ -159,8 +202,16 @@ export function criarEscritasAdmin({
         if (!Number.isInteger(id) || id <= 0) {
             return res.status(404).json({ erro: 'Pedido não encontrado' });
         }
+        const pedido = aberta.banco.buscarSolicitacaoPorId(id);
         const resultado = recusarPedido({ banco: aberta.banco, id });
         if (resultado.erro) return res.status(resultado.status).json({ erro: resultado.erro });
+        auditar({
+            ...autorAuditoria(req),
+            empresa: aberta.empresa.codigo,
+            acao: 'solicitacao.recusar',
+            alvo: pedido?.usuario ?? pedido?.email ?? String(id),
+            alvoId: id,
+        });
         res.json({ sucesso: true });
     }
 
@@ -253,6 +304,14 @@ export function criarEscritasAdmin({
             throw erro;
         }
 
+        auditar({
+            ...autorAuditoria(req),
+            empresa: aberta.empresa.codigo,
+            acao: 'local.aprovar',
+            alvo: pedido.nome || pedido.localNomeAtual || String(pedido.id),
+            alvoId: pedido.id,
+            detalhe: pedido.tipo,
+        });
         res.json({ sucesso: true, local });
     }
 
@@ -274,6 +333,14 @@ export function criarEscritasAdmin({
             status: 'recusado',
             decididoPor: req.admin?.usuario ?? 'admin',
             motivoRecusa: motivo || null,
+        });
+        auditar({
+            ...autorAuditoria(req),
+            empresa: aberta.empresa.codigo,
+            acao: 'local.recusar',
+            alvo: pedido.nome || pedido.localNomeAtual || String(pedido.id),
+            alvoId: pedido.id,
+            detalhe: pedido.tipo,
         });
         res.json({ sucesso: true });
     }
