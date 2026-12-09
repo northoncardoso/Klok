@@ -57,7 +57,16 @@ async function abrirTela() {
 test('mostra o perímetro ativo e a situação do pedido pendente', async () => {
     apiMock.listarLocais.mockResolvedValue({
         locais: [LOCAL],
-        pendentes: [{ ...LOCAL, id: 2, tipo: 'editar', status: 'pendente', localId: LOCAL.id }],
+        pendentes: [
+            {
+                ...LOCAL,
+                id: 2,
+                tipo: 'editar',
+                status: 'pendente',
+                localId: LOCAL.id,
+                solicitadoEm: '2026-12-08T00:00:00.000Z',
+            },
+        ],
     });
     await render(<CoordenadasScreen token="tok" />);
 
