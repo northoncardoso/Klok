@@ -11,6 +11,7 @@
     "start": "node server.js",
     "dev": "node --watch server.js",
     "test": "node --test \"test/*.test.js\"",
+    "test:coverage": "node --experimental-test-coverage --test \"test/*.test.js\"",
     "sql": "node scripts/sql.js",
     "admin:criar": "node scripts/criar-admin.js",
     "semear": "node scripts/semear-dados.js"
