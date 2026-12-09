@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { View, TextInput, TouchableOpacity, StyleSheet, type ViewStyle } from 'react-native';
 
-import estilos from './estilos';
+import estilos, { COR_PLACEHOLDER } from './estilos';
 
 type InputSenhaProps = {
     placeholder?: string;
@@ -58,7 +58,7 @@ export default function InputSenha({ placeholder, value, onChangeText, style }: 
                 value={value}
                 onChangeText={onChangeText}
                 placeholder={placeholder}
-                placeholderTextColor="gray"
+                placeholderTextColor={COR_PLACEHOLDER}
                 secureTextEntry={!visivel}
                 autoCapitalize="none"
                 autoCorrect={false}

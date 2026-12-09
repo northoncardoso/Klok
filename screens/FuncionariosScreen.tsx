@@ -10,7 +10,7 @@ import {
 } from 'react-native';
 
 import { api, mensagemDeErro } from '../api';
-import estilos from '../estilos';
+import estilos, { COR_PLACEHOLDER } from '../estilos';
 import CardFuncionario from '../CardFuncionario';
 import type { Funcionario } from '../types';
 
@@ -117,7 +117,7 @@ export default function FuncionariosScreen({ token }: FuncionariosScreenProps) {
 
             <TextInput
                 placeholder="Buscar funcionário..."
-                placeholderTextColor="gray"
+                placeholderTextColor={COR_PLACEHOLDER}
                 value={textoBusca}
                 onChangeText={setTextoBusca}
                 style={estilos.inputBusca}
@@ -132,12 +132,14 @@ export default function FuncionariosScreen({ token }: FuncionariosScreenProps) {
 
                         <TextInput
                             placeholder="Nome"
+                            placeholderTextColor={COR_PLACEHOLDER}
                             value={nomeNovo}
                             onChangeText={setNomeNovo}
                             style={estilos.input}
                         />
                         <TextInput
                             placeholder="Número"
+                            placeholderTextColor={COR_PLACEHOLDER}
                             value={numeroNovo}
                             onChangeText={setNumeroNovo}
                             style={estilos.input}
@@ -145,6 +147,7 @@ export default function FuncionariosScreen({ token }: FuncionariosScreenProps) {
                         />
                         <TextInput
                             placeholder="Email"
+                            placeholderTextColor={COR_PLACEHOLDER}
                             value={emailNovo}
                             onChangeText={setEmailNovo}
                             style={estilos.input}

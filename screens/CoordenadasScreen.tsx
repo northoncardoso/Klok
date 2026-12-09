@@ -12,7 +12,7 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 
 import { api, mensagemDeErro } from '../api';
-import estilos from '../estilos';
+import estilos, { COR_PLACEHOLDER } from '../estilos';
 import { obterCoordenada } from '../localizacao';
 import type { MotivoFalha } from '../localizacao';
 import type { Local, PedidoLocal, PedidoLocalCriar } from '../types';
@@ -372,12 +372,14 @@ export default function CoordenadasScreen({ token }: CoordenadasScreenProps) {
 
                         <TextInput
                             placeholder="Nome do perímetro"
+                            placeholderTextColor={COR_PLACEHOLDER}
                             value={nome}
                             onChangeText={setNome}
                             style={estilos.input}
                         />
                         <TextInput
                             placeholder="Raio em metros (100 a 150)"
+                            placeholderTextColor={COR_PLACEHOLDER}
                             value={raio}
                             onChangeText={setRaio}
                             style={estilos.input}
@@ -405,6 +407,7 @@ export default function CoordenadasScreen({ token }: CoordenadasScreenProps) {
 
                         <TextInput
                             placeholder="Latitude"
+                            placeholderTextColor={COR_PLACEHOLDER}
                             value={latitude}
                             onChangeText={setLatitude}
                             style={estilos.input}
@@ -413,6 +416,7 @@ export default function CoordenadasScreen({ token }: CoordenadasScreenProps) {
                         />
                         <TextInput
                             placeholder="Longitude"
+                            placeholderTextColor={COR_PLACEHOLDER}
                             value={longitude}
                             onChangeText={setLongitude}
                             style={estilos.input}

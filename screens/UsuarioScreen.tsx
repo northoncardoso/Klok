@@ -11,7 +11,7 @@ import {
 } from 'react-native';
 
 import { api, mensagemDeErro } from '../api';
-import estilos from '../estilos';
+import estilos, { COR_PLACEHOLDER } from '../estilos';
 import InputSenha from '../InputSenha';
 import FormularioRecuperarSenha from './FormularioRecuperarSenha';
 import type { UsuarioInfo } from '../types';
@@ -151,14 +151,14 @@ export default function UsuarioScreen({ token, aoAtualizarNome }: UsuarioScreenP
                 <Text style={estilos.usuarioSecaoTitulo}>Meus dados</Text>
                 <TextInput
                     placeholder="Nome"
-                    placeholderTextColor="gray"
+                    placeholderTextColor={COR_PLACEHOLDER}
                     value={nome}
                     onChangeText={setNome}
                     style={estilos.usuarioInput}
                 />
                 <TextInput
                     placeholder="Número"
-                    placeholderTextColor="gray"
+                    placeholderTextColor={COR_PLACEHOLDER}
                     value={numero}
                     onChangeText={setNumero}
                     style={estilos.usuarioInput}
@@ -166,7 +166,7 @@ export default function UsuarioScreen({ token, aoAtualizarNome }: UsuarioScreenP
                 />
                 <TextInput
                     placeholder="Email"
-                    placeholderTextColor="gray"
+                    placeholderTextColor={COR_PLACEHOLDER}
                     value={email}
                     onChangeText={setEmail}
                     style={estilos.usuarioInput}

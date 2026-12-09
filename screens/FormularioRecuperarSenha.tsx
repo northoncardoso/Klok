@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { View, Text, TextInput, TouchableOpacity, Alert } from 'react-native';
 
 import { api, mensagemDeErro } from '../api';
-import estilos from '../estilos';
+import estilos, { COR_PLACEHOLDER } from '../estilos';
 
 type FormularioRecuperarSenhaProps = {
     empresa: string;
@@ -58,7 +58,7 @@ export default function FormularioRecuperarSenha({
         <View>
             <TextInput
                 placeholder="Email cadastrado"
-                placeholderTextColor="gray"
+                placeholderTextColor={COR_PLACEHOLDER}
                 value={email}
                 onChangeText={setEmail}
                 style={[estilos.usuarioInput, { width: '85%', alignSelf: 'center' }]}

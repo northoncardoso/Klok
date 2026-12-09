@@ -3,6 +3,7 @@ import { Alert } from 'react-native';
 
 import CoordenadasScreen from '../screens/CoordenadasScreen';
 import { api } from '../api';
+import { COR_PLACEHOLDER } from '../estilos';
 import { obterCoordenada } from '../localizacao';
 
 jest.mock('../api', () => ({
@@ -72,6 +73,15 @@ test('mostra o perímetro ativo e a situação do pedido pendente', async () => 
 
     expect(await screen.findByText('Sede')).toBeTruthy();
     expect(screen.getByText('Pedido de edição pendente de aprovação.')).toBeTruthy();
+});
+
+test('os campos do modal usam o cinza fraco do placeholder', async () => {
+    const usuario = await abrirTela();
+    await usuario.press(screen.getByText('Novo perímetro'));
+
+    expect(screen.getByPlaceholderText('Nome do perímetro').props.placeholderTextColor).toBe(
+        COR_PLACEHOLDER
+    );
 });
 
 test('nome vazio não envia pedido', async () => {
