@@ -37,6 +37,9 @@ yarn-error.*
 *.apk
 *.aab
 
+# Cobertura de testes
+coverage/
+
 # Banco de dados do backend (dados locais)
 *.db
 *.db-wal

@@ -259,3 +259,51 @@ test('precisão negativa não transforma batida distante em dentro', async (t) =
     assert.equal(ponto.dentroPerimetro, 0);
     assert.equal(ponto.precisaoMetros, 0);
 });
+
+test('coordenada da batida não aparece em nenhuma coluna gravada', async (t) => {
+    const s = await iniciarApp();
+    t.after(() => s.fechar());
+    const token = await criarFuncionarioLogado(s, 'sem-persistencia');
+
+    await bater(s.baseUrl, token, DENTRO);
+
+    const linha = s.banco.db.prepare('SELECT * FROM pontos ORDER BY id DESC LIMIT 1').get();
+    const serializado = JSON.stringify(linha);
+    assert.equal(Object.keys(linha).includes('latitude'), false);
+    assert.equal(Object.keys(linha).includes('longitude'), false);
+    assert.equal(serializado.includes(String(DENTRO.latitude)), false);
+    assert.equal(serializado.includes(String(DENTRO.longitude)), false);
+});
+
+test('usuário sem funcionário vinculado não bate ponto e lista histórico vazio', async (t) => {
+    const s = await iniciarApp();
+    t.after(() => s.fechar());
+    s.banco.db
+        .prepare("INSERT INTO usuarios (usuario, senhaHash, tipo, empresa) VALUES (?, ?, 'coordenador', ?)")
+        .run('sem-vinculo', s.banco.criarHashSenha('123456'), 'TESTE');
+    const token = await logar(s.baseUrl, 'sem-vinculo', '123456');
+
+    const ponto = await bater(s.baseUrl, token, DENTRO);
+    assert.equal(ponto.status, 400);
+    assert.equal(ponto.corpo.erro, 'Usuário sem funcionário vinculado');
+
+    const meus = await fetch(`${s.baseUrl}/api/pontos/meus`, {
+        headers: { authorization: `Bearer ${token}` },
+    });
+    assert.equal(meus.status, 200);
+    assert.deepEqual(await meus.json(), []);
+});
+
+test('funcionário apagado depois do login não bate ponto', async (t) => {
+    const s = await iniciarApp();
+    t.after(() => s.fechar());
+    const token = await criarFuncionarioLogado(s, 'apagado');
+    // A FK de usuarios impede a linha órfã, então ela é simulada com a checagem desligada.
+    s.banco.db.exec('PRAGMA foreign_keys = OFF');
+    s.banco.db.prepare('DELETE FROM funcionarios WHERE nome = ?').run('apagado');
+    s.banco.db.exec('PRAGMA foreign_keys = ON');
+
+    const ponto = await bater(s.baseUrl, token, DENTRO);
+    assert.equal(ponto.status, 400);
+    assert.equal(ponto.corpo.erro, 'Funcionário não encontrado');
+});

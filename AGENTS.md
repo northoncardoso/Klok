@@ -40,10 +40,13 @@ git.
 
 ## Como rodar e testar
 
-- Backend: `cd klok-api` e `npm test`. Hoje são 246 testes. Exige Node 22.5 ou mais
+- Backend: `cd klok-api` e `npm test`. Hoje são 273 testes. Exige Node 22.5 ou mais
   novo por causa do `node:sqlite`. Se o Node do sistema for antigo, use
   `mise use node@22` antes.
-- App: `npm run typecheck`. Rodar com `npx expo start` ou `npx expo run:android`.
+- Cobertura do backend: `cd klok-api && npm run test:coverage`.
+- App: `npm test` roda a suíte jest, hoje com 34 testes, e `npm run typecheck`
+  confere os tipos. Cobertura do app em `npm run test:coverage`. Rodar com
+  `npx expo start` ou `npx expo run:android`.
 - Depois de mudar o backend, reiniciar o processo da API.
 
 ## Convenções

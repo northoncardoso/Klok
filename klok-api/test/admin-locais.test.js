@@ -267,3 +267,40 @@ test('CSV de pontos traz as colunas de local e situação', async (t) => {
     assert.ok(linha.includes(LOCAL.nome));
     assert.ok(linha.endsWith(';1;0;5'), `linha recebida: ${linha}`);
 });
+
+test('aprovação de criação com nome já ativo responde 409 e mantém o pedido pendente', async (t) => {
+    const s = await iniciarApp();
+    t.after(() => s.fechar());
+    const tokenCoordenador = await logarCoordenador(s);
+    const tokenAdmin = await logarAdmin(s.baseUrl, 'root', 'senha-admin-teste');
+    const { corpo: pedido } = await pedir(s.baseUrl, tokenCoordenador, { ...NOVO, nome: LOCAL.nome });
+
+    const { status, corpo } = await adminPost(s, tokenAdmin, `${caminhoPedidos(pedido.id)}/aprovar`);
+
+    assert.equal(status, 409);
+    assert.ok(corpo.erro);
+    assert.equal(s.banco.listarLocais().length, 1, 'o local repetido não pode ser criado');
+    assert.equal(s.banco.buscarPedidoLocal(pedido.id).status, 'pendente');
+});
+
+test('falha ao decidir o pedido desfaz a criação do local', async (t) => {
+    const s = await iniciarApp();
+    t.after(() => s.fechar());
+    const tokenCoordenador = await logarCoordenador(s);
+    const tokenAdmin = await logarAdmin(s.baseUrl, 'root', 'senha-admin-teste');
+    const { corpo: pedido } = await pedir(s.baseUrl, tokenCoordenador, NOVO);
+
+    const original = s.banco.decidirPedidoLocal;
+    s.banco.decidirPedidoLocal = () => {
+        throw new Error('falha injetada');
+    };
+    t.after(() => {
+        s.banco.decidirPedidoLocal = original;
+    });
+
+    const { status } = await adminPost(s, tokenAdmin, `${caminhoPedidos(pedido.id)}/aprovar`);
+
+    assert.equal(status, 500);
+    assert.equal(s.banco.listarLocais().length, 1, 'o local criado na transação precisa sumir');
+    assert.equal(s.banco.buscarPedidoLocal(pedido.id).status, 'pendente');
+});
