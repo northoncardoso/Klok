@@ -10,7 +10,7 @@ import {
     Platform,
 } from 'react-native';
 import { GoogleSignin, statusCodes, isErrorWithCode } from '@react-native-google-signin/google-signin';
-import estilos from '../estilos';
+import estilos, { COR_PLACEHOLDER } from '../estilos';
 import InputSenha from '../InputSenha';
 import FormularioRecuperarSenha from './FormularioRecuperarSenha';
 import { api, lerEmpresa, salvarEmpresa, salvarSessao, mensagemDeErro } from '../api';
@@ -204,7 +204,7 @@ export default function HomeScreen({ aoEntrar }: HomeScreenProps) {
                         autoCapitalize="characters"
                         autoCorrect={false}
                         maxLength={20}
-                        placeholderTextColor="gray"
+                        placeholderTextColor={COR_PLACEHOLDER}
                     />
 
                     {modoCadastro && (
@@ -213,7 +213,7 @@ export default function HomeScreen({ aoEntrar }: HomeScreenProps) {
                             value={nome}
                             onChangeText={setNome}
                             style={estilos.estilosLoginInput}
-                            placeholderTextColor="gray"
+                            placeholderTextColor={COR_PLACEHOLDER}
                         />
                     )}
 
@@ -226,7 +226,7 @@ export default function HomeScreen({ aoEntrar }: HomeScreenProps) {
                             keyboardType="email-address"
                             autoCapitalize="none"
                             autoCorrect={false}
-                            placeholderTextColor="gray"
+                            placeholderTextColor={COR_PLACEHOLDER}
                         />
                     )}
 
@@ -236,7 +236,7 @@ export default function HomeScreen({ aoEntrar }: HomeScreenProps) {
                         onChangeText={setUsuario}
                         style={estilos.estilosLoginInput}
                         autoCapitalize="none"
-                        placeholderTextColor="gray"
+                        placeholderTextColor={COR_PLACEHOLDER}
                     />
 
                     <InputSenha

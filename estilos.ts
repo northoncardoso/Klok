@@ -1,5 +1,8 @@
 import { StyleSheet } from 'react-native';
 
+/** Cinza fraco dos textos de placeholder, legível sobre o fundo branco do app. */
+export const COR_PLACEHOLDER = '#9e9e9e';
+
     const estilos = StyleSheet.create({
 
         // Estilos tela de funcionários
@@ -136,7 +139,8 @@ import { StyleSheet } from 'react-native';
             paddingHorizontal: 8,
             paddingVertical: 4,
             borderRadius: 5,
-            width: 200
+            width: 200,
+            color: '#222222',
         },
         botaoModalSalvar: {
             backgroundColor: 'dodgerblue',
@@ -176,7 +180,8 @@ import { StyleSheet } from 'react-native';
             width: "80%",
             alignSelf: "center",
             marginVertical: 10,
-            justifyContent: "space-around"
+            justifyContent: "space-around",
+            color: '#222222',
         },
 
         // Estilos tela bater o ponto

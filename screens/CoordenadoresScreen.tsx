@@ -10,7 +10,7 @@ import {
 } from 'react-native';
 
 import { api, mensagemDeErro } from '../api';
-import estilos from '../estilos';
+import estilos, { COR_PLACEHOLDER } from '../estilos';
 import InputSenha from '../InputSenha';
 import type { Coordenador } from '../types';
 
@@ -134,6 +134,7 @@ export default function CoordenadoresScreen({ token }: CoordenadoresScreenProps)
 
                         <TextInput
                             placeholder="Usuário"
+                            placeholderTextColor={COR_PLACEHOLDER}
                             value={usuario}
                             onChangeText={setUsuario}
                             style={estilos.input}
@@ -148,12 +149,14 @@ export default function CoordenadoresScreen({ token }: CoordenadoresScreenProps)
                         />
                         <TextInput
                             placeholder="Nome"
+                            placeholderTextColor={COR_PLACEHOLDER}
                             value={nome}
                             onChangeText={setNome}
                             style={estilos.input}
                         />
                         <TextInput
                             placeholder="Email"
+                            placeholderTextColor={COR_PLACEHOLDER}
                             value={email}
                             onChangeText={setEmail}
                             style={estilos.input}
@@ -162,6 +165,7 @@ export default function CoordenadoresScreen({ token }: CoordenadoresScreenProps)
                         />
                         <TextInput
                             placeholder="Número"
+                            placeholderTextColor={COR_PLACEHOLDER}
                             value={numero}
                             onChangeText={setNumero}
                             style={estilos.input}

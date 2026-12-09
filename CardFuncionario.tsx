@@ -7,7 +7,7 @@ import {
     TextInput
 } from 'react-native';
 
-import estilos from "./estilos";
+import estilos, { COR_PLACEHOLDER } from "./estilos";
 
 type CardFuncionarioProps = {
     id: number;
@@ -94,6 +94,7 @@ function CardFuncionario({ id, nomeInicial, numeroInicial, emailInicial, aoDelet
                         <Text>Editar Informacoes</Text>
                         <TextInput
                             placeholder="Nome"
+                            placeholderTextColor={COR_PLACEHOLDER}
                             value={nomeFuncionario}
                             onChangeText={setNomeFuncionario}
                             style={estilos.input}
@@ -101,6 +102,7 @@ function CardFuncionario({ id, nomeInicial, numeroInicial, emailInicial, aoDelet
                         />
                         <TextInput
                             placeholder="Número"
+                            placeholderTextColor={COR_PLACEHOLDER}
                             value={numero}
                             onChangeText={setNumero}
                             style={estilos.input}
@@ -108,6 +110,7 @@ function CardFuncionario({ id, nomeInicial, numeroInicial, emailInicial, aoDelet
                         />
                         <TextInput
                             placeholder="Email"
+                            placeholderTextColor={COR_PLACEHOLDER}
                             value={emailFuncionario}
                             onChangeText={setEmailFuncionario}
                             style={estilos.input}
@@ -128,6 +131,7 @@ function CardFuncionario({ id, nomeInicial, numeroInicial, emailInicial, aoDelet
                             <>
                                 <TextInput
                                     placeholder="LinkedIn"
+                                    placeholderTextColor={COR_PLACEHOLDER}
                                     value={linkedin}
                                     onChangeText={setLinkedin}
                                     style={estilos.input}
@@ -135,6 +139,7 @@ function CardFuncionario({ id, nomeInicial, numeroInicial, emailInicial, aoDelet
                                 />
                                 <TextInput
                                     placeholder="GitHub"
+                                    placeholderTextColor={COR_PLACEHOLDER}
                                     value={github}
                                     onChangeText={setGitHub}
                                     style={estilos.input}
@@ -142,6 +147,7 @@ function CardFuncionario({ id, nomeInicial, numeroInicial, emailInicial, aoDelet
                                 />
                                 <TextInput
                                     placeholder="Portfolio"
+                                    placeholderTextColor={COR_PLACEHOLDER}
                                     value={portfolio}
                                     onChangeText={setPortfolio}
                                     style={estilos.input}
