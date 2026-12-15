@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
-import { View, Text, TouchableOpacity, Alert, KeyboardAvoidingView, Platform } from 'react-native';
+import { Alert, KeyboardAvoidingView, Platform, StyleSheet } from 'react-native';
 
 import { api, mensagemDeErro } from '../api';
-import estilos from '../estilos';
+import { Botao, Tela, Texto } from '../estilos';
 import InputSenha from '../InputSenha';
 
 type RedefinirSenhaScreenProps = {
@@ -10,6 +10,22 @@ type RedefinirSenhaScreenProps = {
     token: string;
     aoConcluir: () => void;
 };
+
+const layout = StyleSheet.create({
+    tela: {
+        flex: 1,
+    },
+    campo: {
+        width: '85%',
+        alignSelf: 'center',
+        marginBottom: 15,
+    },
+    botao: {
+        width: '85%',
+        paddingVertical: 14,
+        marginTop: 10,
+    },
+});
 
 /**
  * Permitir que quem abriu o link de recuperação defina uma nova senha.
@@ -50,36 +66,39 @@ export default function RedefinirSenhaScreen({ empresa, token, aoConcluir }: Red
 
     return (
         <KeyboardAvoidingView
-            style={estilos.estilosLoginContainer}
+            style={layout.tela}
             behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         >
-            <Text style={estilos.estilosLoginTitulo}>Redefinir senha</Text>
-            <Text style={estilos.estilosLoginSubtitulo}>
-                Confirme que é você e defina uma nova senha.
-            </Text>
+            <Tela alignItems="center" justifyContent="center" padding="l">
+                <Texto variant="titulo" marginBottom="xs">Redefinir senha</Texto>
+                <Texto variant="subtitulo" marginBottom="xl" textAlign="center">
+                    Confirme que é você e defina uma nova senha.
+                </Texto>
 
-            <InputSenha
-                placeholder="Nova senha"
-                value={senhaNova}
-                onChangeText={setSenhaNova}
-                style={{ width: '85%', alignSelf: 'center', marginBottom: 15 }}
-            />
-            <InputSenha
-                placeholder="Confirmar nova senha"
-                value={confirmar}
-                onChangeText={setConfirmar}
-                style={{ width: '85%', alignSelf: 'center', marginBottom: 15 }}
-            />
+                <InputSenha
+                    placeholder="Nova senha"
+                    value={senhaNova}
+                    onChangeText={setSenhaNova}
+                    style={layout.campo}
+                />
+                <InputSenha
+                    placeholder="Confirmar nova senha"
+                    value={confirmar}
+                    onChangeText={setConfirmar}
+                    style={layout.campo}
+                />
 
-            <TouchableOpacity
-                style={estilos.estilosLoginBotaoEntrar}
-                onPress={enviar}
-                disabled={salvando}
-            >
-                <Text style={estilos.estilosPontoTextoBotao}>
-                    {salvando ? 'Salvando...' : 'Salvar nova senha'}
-                </Text>
-            </TouchableOpacity>
+                <Botao
+                    variant="primario"
+                    style={layout.botao}
+                    onPress={enviar}
+                    disabled={salvando}
+                >
+                    <Texto variant="botao" textAlign="center">
+                        {salvando ? 'Salvando...' : 'Salvar nova senha'}
+                    </Texto>
+                </Botao>
+            </Tela>
         </KeyboardAvoidingView>
     );
 }

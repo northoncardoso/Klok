@@ -1,16 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import {
-    View,
-    Text,
-    TextInput,
-    TouchableOpacity,
     Alert,
-    ActivityIndicator,
     KeyboardAvoidingView,
     Platform,
+    StyleSheet,
 } from 'react-native';
 import { GoogleSignin, statusCodes, isErrorWithCode } from '@react-native-google-signin/google-signin';
-import estilos, { COR_PLACEHOLDER } from '../estilos';
+import { Botao, Campo, Tela, Texto } from '../estilos';
 import InputSenha from '../InputSenha';
 import FormularioRecuperarSenha from './FormularioRecuperarSenha';
 import { api, lerEmpresa, salvarEmpresa, salvarSessao, mensagemDeErro } from '../api';
@@ -19,6 +15,28 @@ import type { Sessao } from '../types';
 type HomeScreenProps = {
     aoEntrar: (dados: Sessao) => void;
 };
+
+const layout = StyleSheet.create({
+    tela: {
+        flex: 1,
+    },
+    campo: {
+        width: '85%',
+        alignSelf: 'center',
+        marginBottom: 15,
+    },
+    botao: {
+        width: '85%',
+        paddingVertical: 14,
+        marginTop: 10,
+    },
+    link: {
+        marginTop: 12,
+    },
+    linkAlternar: {
+        marginTop: 20,
+    },
+});
 
 GoogleSignin.configure({
     webClientId: process.env.EXPO_PUBLIC_GOOGLE_CLIENT_ID_WEB,
@@ -174,125 +192,138 @@ export default function HomeScreen({ aoEntrar }: HomeScreenProps) {
 
     return (
         <KeyboardAvoidingView
-            style={estilos.estilosLoginContainer}
+            style={layout.tela}
             behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         >
-            <Text style={estilos.estilosLoginTitulo}>Klok</Text>
-            <Text style={estilos.estilosLoginSubtitulo}>
-                {modoRecuperar
-                    ? 'Recuperar senha'
-                    : modoCadastro
-                        ? 'Crie sua conta'
-                        : 'Faça login para continuar'}
-            </Text>
+            <Tela alignItems="center" justifyContent="center" padding="l">
+                <Texto variant="titulo" marginBottom="xs">Klok</Texto>
+                <Texto variant="subtitulo" marginBottom="xl">
+                    {modoRecuperar
+                        ? 'Recuperar senha'
+                        : modoCadastro
+                            ? 'Crie sua conta'
+                            : 'Faça login para continuar'}
+                </Texto>
 
-            {modoRecuperar && (
-                <FormularioRecuperarSenha
-                    empresa={codigoDaEmpresa(empresa)}
-                    onVoltar={() => setModoRecuperar(false)}
-                    onEnviado={() => setModoRecuperar(false)}
-                />
-            )}
-
-            {!modoRecuperar && (
-                <>
-                    <TextInput
-                        placeholder="Empresa"
-                        value={empresa}
-                        onChangeText={setEmpresa}
-                        style={estilos.estilosLoginInput}
-                        autoCapitalize="characters"
-                        autoCorrect={false}
-                        maxLength={20}
-                        placeholderTextColor={COR_PLACEHOLDER}
+                {modoRecuperar && (
+                    <FormularioRecuperarSenha
+                        empresa={codigoDaEmpresa(empresa)}
+                        onVoltar={() => setModoRecuperar(false)}
+                        onEnviado={() => setModoRecuperar(false)}
                     />
+                )}
 
-                    {modoCadastro && (
-                        <TextInput
-                            placeholder="Nome"
-                            value={nome}
-                            onChangeText={setNome}
-                            style={estilos.estilosLoginInput}
-                            placeholderTextColor={COR_PLACEHOLDER}
-                        />
-                    )}
-
-                    {modoCadastro && (
-                        <TextInput
-                            placeholder="Email"
-                            value={email}
-                            onChangeText={setEmail}
-                            style={estilos.estilosLoginInput}
-                            keyboardType="email-address"
-                            autoCapitalize="none"
+                {!modoRecuperar && (
+                    <>
+                        <Campo
+                            variant="padrao"
+                            placeholder="Empresa"
+                            value={empresa}
+                            onChangeText={setEmpresa}
+                            style={layout.campo}
+                            autoCapitalize="characters"
                             autoCorrect={false}
-                            placeholderTextColor={COR_PLACEHOLDER}
+                            maxLength={20}
                         />
-                    )}
 
-                    <TextInput
-                        placeholder="Usuário"
-                        value={usuario}
-                        onChangeText={setUsuario}
-                        style={estilos.estilosLoginInput}
-                        autoCapitalize="none"
-                        placeholderTextColor={COR_PLACEHOLDER}
-                    />
+                        {modoCadastro && (
+                            <Campo
+                                variant="padrao"
+                                placeholder="Nome"
+                                value={nome}
+                                onChangeText={setNome}
+                                style={layout.campo}
+                            />
+                        )}
 
-                    <InputSenha
-                        placeholder="Senha"
-                        value={senha}
-                        onChangeText={setSenha}
-                        style={{ width: '85%', alignSelf: 'center', marginBottom: 15 }}
-                    />
+                        {modoCadastro && (
+                            <Campo
+                                variant="padrao"
+                                placeholder="Email"
+                                value={email}
+                                onChangeText={setEmail}
+                                style={layout.campo}
+                                keyboardType="email-address"
+                                autoCapitalize="none"
+                                autoCorrect={false}
+                            />
+                        )}
 
-                    {modoCadastro ? (
-                        <TouchableOpacity
-                            style={estilos.estilosLoginBotaoEntrar}
-                            onPress={cadastrar}
+                        <Campo
+                            variant="padrao"
+                            placeholder="Usuário"
+                            value={usuario}
+                            onChangeText={setUsuario}
+                            style={layout.campo}
+                            autoCapitalize="none"
+                        />
+
+                        <InputSenha
+                            placeholder="Senha"
+                            value={senha}
+                            onChangeText={setSenha}
+                            style={layout.campo}
+                        />
+
+                        {modoCadastro ? (
+                            <Botao
+                                variant="primario"
+                                style={layout.botao}
+                                onPress={cadastrar}
+                                disabled={carregando}
+                            >
+                                <Texto variant="botao" textAlign="center">
+                                    {carregando ? 'Cadastrando...' : 'Cadastrar'}
+                                </Texto>
+                            </Botao>
+                        ) : (
+                            <Botao
+                                variant="primario"
+                                style={layout.botao}
+                                onPress={entrar}
+                                disabled={carregando}
+                            >
+                                <Texto variant="botao" textAlign="center">
+                                    {carregando ? 'Entrando...' : 'Entrar'}
+                                </Texto>
+                            </Botao>
+                        )}
+
+                        {!modoCadastro && (
+                            <Botao
+                                variant="texto"
+                                style={layout.link}
+                                onPress={abrirRecuperacao}
+                            >
+                                <Texto variant="link">Esqueci minha senha?</Texto>
+                            </Botao>
+                        )}
+
+                        <Botao
+                            variant="google"
+                            style={layout.botao}
+                            onPress={entrarComGoogle}
                             disabled={carregando}
                         >
-                            <Text style={estilos.estilosPontoTextoBotao}>
-                                {carregando ? 'Cadastrando...' : 'Cadastrar'}
-                            </Text>
-                        </TouchableOpacity>
-                    ) : (
-                        <TouchableOpacity
-                            style={estilos.estilosLoginBotaoEntrar}
-                            onPress={entrar}
-                            disabled={carregando}
+                            <Texto variant="botao" color="googleTexto" textAlign="center">
+                                Entrar com Google
+                            </Texto>
+                        </Botao>
+
+                        <Botao
+                            variant="texto"
+                            style={layout.linkAlternar}
+                            onPress={() => setModoCadastro(!modoCadastro)}
                         >
-                            <Text style={estilos.estilosPontoTextoBotao}>
-                                {carregando ? 'Entrando...' : 'Entrar'}
-                            </Text>
-                        </TouchableOpacity>
-                    )}
-
-                    {!modoCadastro && (
-                        <TouchableOpacity onPress={abrirRecuperacao}>
-                            <Text style={{ color: 'dodgerblue', marginTop: 12, fontSize: 14 }}>
-                                Esqueci minha senha?
-                            </Text>
-                        </TouchableOpacity>
-                    )}
-
-                    <TouchableOpacity
-                        style={estilos.estilosLoginBotaoGoogle}
-                        onPress={entrarComGoogle}
-                        disabled={carregando}
-                    >
-                        <Text style={estilos.estilosPontoTextoBotao}>Entrar com Google</Text>
-                    </TouchableOpacity>
-
-                    <TouchableOpacity onPress={() => setModoCadastro(!modoCadastro)}>
-                        <Text style={estilos.estilosLoginLinkAlternar}>
-                            {modoCadastro
-                                ? 'Já tem conta? Fazer login'
-                                : 'Não tem conta? Cadastre-se'}
-                        </Text>
-                    </TouchableOpacity>
-                </>
-            )}
+                            <Texto variant="link">
+                                {modoCadastro
+                                    ? 'Já tem conta? Fazer login'
+                                    : 'Não tem conta? Cadastre-se'}
+                            </Texto>
+                        </Botao>
+                    </>
+                )}
+            </Tela>
         </KeyboardAvoidingView>
     );
 }

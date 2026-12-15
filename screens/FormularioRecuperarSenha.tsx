@@ -1,14 +1,23 @@
 import React, { useState } from 'react';
-import { View, Text, TextInput, TouchableOpacity, Alert } from 'react-native';
+import { Alert, StyleSheet } from 'react-native';
 
 import { api, mensagemDeErro } from '../api';
-import estilos, { COR_PLACEHOLDER } from '../estilos';
+import { Botao, Box, Campo, Texto } from '../estilos';
 
 type FormularioRecuperarSenhaProps = {
     empresa: string;
     onVoltar: () => void;
     onEnviado?: () => void;
 };
+
+const layout = StyleSheet.create({
+    botao: {
+        paddingVertical: 12,
+    },
+    voltar: {
+        marginTop: 16,
+    },
+});
 
 /**
  * Pedir o email do usuário e solicitar o link de recuperação de senha.
@@ -55,31 +64,32 @@ export default function FormularioRecuperarSenha({
     };
 
     return (
-        <View>
-            <TextInput
+        <Box width="85%" alignSelf="center">
+            <Campo
+                variant="padrao"
                 placeholder="Email cadastrado"
-                placeholderTextColor={COR_PLACEHOLDER}
                 value={email}
                 onChangeText={setEmail}
-                style={[estilos.usuarioInput, { width: '85%', alignSelf: 'center' }]}
+                marginBottom="s"
                 keyboardType="email-address"
                 autoCapitalize="none"
                 autoCorrect={false}
             />
-            <TouchableOpacity
-                style={[estilos.usuarioBotaoSalvar, { width: '85%', alignSelf: 'center', marginTop: 8 }]}
+            <Botao
+                variant="primario"
+                style={layout.botao}
                 onPress={enviar}
                 disabled={enviando}
             >
-                <Text style={{ color: 'white', fontWeight: 'bold', textAlign: 'center' }}>
+                <Texto variant="botao" textAlign="center">
                     {enviando ? 'Enviando...' : 'Enviar link de recuperação'}
-                </Text>
-            </TouchableOpacity>
-            <TouchableOpacity onPress={onVoltar}>
-                <Text style={{ color: 'dodgerblue', textAlign: 'center', marginTop: 16, fontSize: 14 }}>
+                </Texto>
+            </Botao>
+            <Botao variant="texto" style={layout.voltar} onPress={onVoltar}>
+                <Texto variant="link" textAlign="center">
                     Voltar
-                </Text>
-            </TouchableOpacity>
-        </View>
+                </Texto>
+            </Botao>
+        </Box>
     );
 }
