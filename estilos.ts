@@ -542,7 +542,7 @@ const estruturaTema = {
         google: { backgroundColor: 'google', color: 'googleTexto' },
     },
     inputVariants: {
-        defaults: { backgroundColor: 'superficie', borderColor: 'borda', borderWidth: 1, color: 'texto' },
+        defaults: { backgroundColor: 'superficie', borderColor: 'borda', borderWidth: 1, color: 'texto', padding: 's', borderRadius: 's' },
         padrao: {},
         busca: {},
     },
