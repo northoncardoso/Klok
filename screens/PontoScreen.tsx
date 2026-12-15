@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, TouchableOpacity, Alert, ScrollView } from 'react-native';
-import estilos from '../estilos';
+import { Alert, StyleSheet } from 'react-native';
+import { Box, Botao, Cartao, TelaRolavel, Texto } from '../estilos';
 import { api, mensagemDeErro } from '../api';
 import {
     abrirConfiguracoesDeLocalizacao,
@@ -11,6 +11,14 @@ import type { ProgressoLocalizacao } from '../localizacao';
 import type { Ponto } from '../types';
 
 const TOTAL_DE_TENTATIVAS = 4;
+
+const layout = StyleSheet.create({
+    conteudo: {
+        flexGrow: 1,
+        justifyContent: 'center',
+        padding: 20,
+    },
+});
 
 type PontoScreenProps = {
     token: string;
@@ -172,65 +180,56 @@ export default function PontoScreen({ token }: PontoScreenProps) {
           : `Registrando... ${segundos}s`;
 
     return (
-        <ScrollView contentContainerStyle={estilos.estilosPontoContainer}>
-            <Text style={estilos.estilosPontoDataTexto}>{formatarData(horaAtual)}</Text>
-            <Text style={estilos.estilosPontoRelogioTexto}>{formatarHora(horaAtual)}</Text>
+        <TelaRolavel contentContainerStyle={layout.conteudo}>
+            <Texto variant="subtitulo" marginBottom="xs">
+                {formatarData(horaAtual)}
+            </Texto>
+            <Texto variant="relogio" marginBottom="xl">
+                {formatarHora(horaAtual)}
+            </Texto>
 
-            <Text style={{ color: 'gray', fontSize: 14, textAlign: 'center', marginBottom: 12 }}>
+            <Texto variant="legenda" textAlign="center" marginBottom="m">
                 Bata o ponto dentro dos perímetros da sua empresa
-            </Text>
+            </Texto>
 
-            <TouchableOpacity
-                style={estilos.estilosPontoBotaoBaterPonto}
+            <Botao
+                variant="primario"
+                alignSelf="center"
+                paddingVertical="m"
+                paddingHorizontal="xl"
                 onPress={baterPonto}
                 disabled={carregando}
             >
-                <Text style={estilos.estilosPontoTextoBotao}>{textoDoBotao}</Text>
-            </TouchableOpacity>
+                <Texto variant="botao" textAlign="center">
+                    {textoDoBotao}
+                </Texto>
+            </Botao>
 
             {status ? (
-                <Text
-                    style={{
-                        color: 'gray',
-                        fontSize: 14,
-                        textAlign: 'center',
-                        marginTop: 10,
-                        paddingHorizontal: 16,
-                    }}
-                >
+                <Texto variant="legenda" textAlign="center" marginTop="s" paddingHorizontal="m">
                     {status}
-                </Text>
+                </Texto>
             ) : null}
 
-            <View style={{ marginTop: 30, width: '100%', paddingHorizontal: 16 }}>
-                <Text style={{ fontSize: 18, fontWeight: 'bold', marginBottom: 10 }}>
+            <Box marginTop="xl" width="100%">
+                <Texto variant="rotulo" marginBottom="s">
                     Histórico de pontos
-                </Text>
+                </Texto>
                 {pontos.length === 0 ? (
-                    <Text style={{ color: 'gray', fontSize: 15 }}>
+                    <Texto variant="corpo" color="textoFraco">
                         Nenhum ponto registrado ainda.
-                    </Text>
+                    </Texto>
                 ) : (
                     pontos.map((p) => (
-                        <View
-                            key={p.id}
-                            style={{
-                                padding: 12,
-                                marginBottom: 8,
-                                backgroundColor: '#fff',
-                                borderRadius: 8,
-                                borderLeftWidth: 4,
-                                borderLeftColor: '#4285F4',
-                            }}
-                        >
-                            <Text style={{ fontSize: 15, fontWeight: '600' }}>
-                                {formatarDataHoraISO(p.dataHora)}
-                            </Text>
-                            <Text style={{ color: 'gray' }}>{p.tipo}</Text>
-                        </View>
+                        <Cartao key={p.id} variant="padrao" marginBottom="s">
+                            <Texto variant="rotulo">{formatarDataHoraISO(p.dataHora)}</Texto>
+                            <Texto variant="corpo" color="textoFraco">
+                                {p.tipo}
+                            </Texto>
+                        </Cartao>
                     ))
                 )}
-            </View>
-        </ScrollView>
+            </Box>
+        </TelaRolavel>
     );
 }
