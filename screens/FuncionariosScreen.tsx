@@ -1,18 +1,36 @@
 import React, { useState, useEffect } from 'react';
-import {
-    TouchableOpacity,
-    View,
-    Text,
-    Modal,
-    TextInput,
-    ScrollView,
-    Alert,
-} from 'react-native';
+import { Alert, Modal, StyleSheet } from 'react-native';
 
 import { api, mensagemDeErro } from '../api';
-import estilos, { COR_PLACEHOLDER } from '../estilos';
+import { Box, Botao, Campo, Cartao, TelaRolavel, Texto } from '../estilos';
 import CardFuncionario from '../CardFuncionario';
 import type { Funcionario } from '../types';
+
+const layout = StyleSheet.create({
+    conteudo: {
+        paddingBottom: 24,
+    },
+    botaoCriar: {
+        alignSelf: 'center',
+        marginVertical: 24,
+        paddingVertical: 12,
+        paddingHorizontal: 20,
+    },
+    busca: {
+        width: '80%',
+        alignSelf: 'center',
+        marginBottom: 16,
+    },
+    modalCaixa: {
+        width: '90%',
+    },
+    campo: {
+        marginBottom: 10,
+    },
+    botao: {
+        marginTop: 10,
+    },
+});
 
 type FuncionariosScreenProps = {
     token: string;
@@ -101,68 +119,77 @@ export default function FuncionariosScreen({ token }: FuncionariosScreenProps) {
     );
 
     return (
-        <ScrollView>
-            <TouchableOpacity
-                style={estilos.containerCriarNovoFuncionario}
+        <TelaRolavel contentContainerStyle={layout.conteudo}>
+            <Botao
+                variant="primario"
                 onPress={() => setModalVisivel(true)}
+                style={layout.botaoCriar}
             >
-                <View style={estilos.circuloImg}>
-                    <View style={estilos.img} />
-                    <View style={estilos.corpoImg} />
-                </View>
-                <Text style={{ textAlign: 'center', color: 'black', fontSize: 18, fontWeight: 'bold' }}>
+                <Texto variant="botao" textAlign="center">
                     Criar Novo Funcionario
-                </Text>
-            </TouchableOpacity>
+                </Texto>
+            </Botao>
 
-            <TextInput
+            <Campo
+                variant="busca"
                 placeholder="Buscar funcionário..."
-                placeholderTextColor={COR_PLACEHOLDER}
                 value={textoBusca}
                 onChangeText={setTextoBusca}
-                style={estilos.inputBusca}
+                style={layout.busca}
             />
 
             <Modal visible={modalVisivel} transparent={true} animationType="slide">
-                <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
-                    <View style={{ backgroundColor: 'white', padding: 20, borderRadius: 10, width: '90%' }}>
-                        <Text style={{ fontSize: 18, fontWeight: 'bold', marginBottom: 10 }}>
+                <Box flex={1} justifyContent="center" alignItems="center">
+                    <Cartao variant="elevado" style={layout.modalCaixa}>
+                        <Texto variant="rotulo" marginBottom="s">
                             Novo Funcionário
-                        </Text>
+                        </Texto>
 
-                        <TextInput
+                        <Campo
+                            variant="padrao"
                             placeholder="Nome"
-                            placeholderTextColor={COR_PLACEHOLDER}
                             value={nomeNovo}
                             onChangeText={setNomeNovo}
-                            style={estilos.input}
+                            style={layout.campo}
                         />
-                        <TextInput
+                        <Campo
+                            variant="padrao"
                             placeholder="Número"
-                            placeholderTextColor={COR_PLACEHOLDER}
                             value={numeroNovo}
                             onChangeText={setNumeroNovo}
-                            style={estilos.input}
+                            style={layout.campo}
                             keyboardType="phone-pad"
                         />
-                        <TextInput
+                        <Campo
+                            variant="padrao"
                             placeholder="Email"
-                            placeholderTextColor={COR_PLACEHOLDER}
                             value={emailNovo}
                             onChangeText={setEmailNovo}
-                            style={estilos.input}
+                            style={layout.campo}
                             keyboardType="email-address"
                         />
 
-                        <TouchableOpacity style={estilos.botaoModalSalvar} onPress={confirmarNovoFuncionario}>
-                            <Text style={{ color: 'white', fontWeight: 'bold', textAlign: 'center' }}>Salvar</Text>
-                        </TouchableOpacity>
+                        <Botao
+                            variant="primario"
+                            onPress={confirmarNovoFuncionario}
+                            style={layout.botao}
+                        >
+                            <Texto variant="botao" textAlign="center">
+                                Salvar
+                            </Texto>
+                        </Botao>
 
-                        <TouchableOpacity style={estilos.botaoModalFechar} onPress={() => setModalVisivel(false)}>
-                            <Text style={{ textAlign: 'center' }}>Cancelar</Text>
-                        </TouchableOpacity>
-                    </View>
-                </View>
+                        <Botao
+                            variant="secundario"
+                            onPress={() => setModalVisivel(false)}
+                            style={layout.botao}
+                        >
+                            <Texto variant="botao" color="texto" textAlign="center">
+                                Cancelar
+                            </Texto>
+                        </Botao>
+                    </Cartao>
+                </Box>
             </Modal>
 
             {listaFiltrada.map(({ id, nome, numero, email }) => (
@@ -178,6 +205,6 @@ export default function FuncionariosScreen({ token }: FuncionariosScreenProps) {
                     }
                 />
             ))}
-        </ScrollView>
+        </TelaRolavel>
     );
 }
