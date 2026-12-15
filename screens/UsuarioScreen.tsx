@@ -15,10 +15,13 @@ import estilos, { COR_PLACEHOLDER } from '../estilos';
 import InputSenha from '../InputSenha';
 import FormularioRecuperarSenha from './FormularioRecuperarSenha';
 import type { UsuarioInfo } from '../types';
+import type { PreferenciaTema } from '../tema-preferencia';
 
 type UsuarioScreenProps = {
     token: string;
     aoAtualizarNome?: (nome: string) => void;
+    preferenciaTema?: PreferenciaTema;
+    aoMudarTema?: (preferencia: PreferenciaTema) => Promise<void>;
 };
 
 /**

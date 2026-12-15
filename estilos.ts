@@ -591,9 +591,11 @@ export const Icone: React.ComponentType<any> = (props: any) => {
 
 export const BoxAnimado: React.ComponentType<any> = (props: any) => {
     const theme = useTheme();
+    const { backgroundColor = 'overlay', style, ...rest } = props;
+    const cor = theme.colors[backgroundColor] ?? backgroundColor;
     return React.createElement(Animated.View, {
-        ...props,
-        style: [{ backgroundColor: theme.colors.overlay }, props.style],
+        ...rest,
+        style: [{ backgroundColor: cor }, style],
     });
 };
 
