@@ -1,21 +1,58 @@
 import React, { useEffect, useState } from 'react';
-import {
-    ActivityIndicator,
-    Alert,
-    Modal,
-    ScrollView,
-    Text,
-    TextInput,
-    TouchableOpacity,
-    View,
-} from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { ActivityIndicator, Alert, Modal, StyleSheet } from 'react-native';
+import { useTheme } from '@shopify/restyle';
 
 import { api, mensagemDeErro } from '../api';
-import estilos, { COR_PLACEHOLDER } from '../estilos';
+import {
+    Botao,
+    BotaoIcone,
+    Box,
+    Campo,
+    Cartao,
+    Icone,
+    Tela,
+    TelaRolavel,
+    Texto,
+} from '../estilos';
+import type { Tema } from '../estilos';
 import { obterCoordenada } from '../localizacao';
 import type { MotivoFalha } from '../localizacao';
 import type { Local, PedidoLocal, PedidoLocalCriar } from '../types';
+
+const layout = StyleSheet.create({
+    conteudo: {
+        paddingBottom: 24,
+    },
+    cabecalho: {
+        paddingHorizontal: 16,
+        paddingTop: 12,
+    },
+    botaoNovo: {
+        marginTop: 12,
+        paddingVertical: 10,
+    },
+    linhaBotao: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+    vazio: {
+        marginTop: 24,
+    },
+    modalCaixa: {
+        width: '90%',
+    },
+    campo: {
+        marginBottom: 10,
+    },
+    botaoLocalizacao: {
+        marginBottom: 8,
+        paddingVertical: 10,
+    },
+    botao: {
+        marginTop: 10,
+    },
+});
 
 type CoordenadasScreenProps = {
     token: string;
@@ -62,6 +99,7 @@ function formatarCoordenada(valor: number): string {
  * @returns {JSX.Element} Lista de perímetros e modal de criação ou edição.
  */
 export default function CoordenadasScreen({ token }: CoordenadasScreenProps) {
+    const tema = useTheme<Tema>();
     const [locais, setLocais] = useState<Local[]>([]);
     const [pendentes, setPendentes] = useState<PedidoLocal[]>([]);
     const [carregando, setCarregando] = useState(true);
@@ -262,184 +300,178 @@ export default function CoordenadasScreen({ token }: CoordenadasScreenProps) {
 
     if (carregando) {
         return (
-            <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-                <ActivityIndicator size="large" color="#4285F4" />
-            </View>
+            <Tela alignItems="center" justifyContent="center">
+                <ActivityIndicator size="large" color={tema.colors.primaria} />
+            </Tela>
         );
     }
 
     return (
-        <ScrollView contentContainerStyle={{ paddingBottom: 24 }}>
-            <View style={{ paddingHorizontal: 16, paddingTop: 12 }}>
-                <Text style={{ color: 'gray', fontSize: 14 }}>
+        <TelaRolavel contentContainerStyle={layout.conteudo}>
+            <Box style={layout.cabecalho}>
+                <Texto variant="legenda">
                     Os perímetros definem onde a batida de ponto é considerada dentro da empresa. Toda alteração
                     passa pela aprovação do administrador.
-                </Text>
+                </Texto>
 
-                <TouchableOpacity
-                    style={{
-                        flexDirection: 'row',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        marginTop: 12,
-                        paddingVertical: 10,
-                        borderRadius: 8,
-                        backgroundColor: '#e8f0fe',
-                    }}
+                <Botao
+                    variant="primario"
                     onPress={abrirCriacao}
+                    style={layout.botaoNovo}
                 >
-                    <Ionicons name="add" size={22} color="#4285F4" />
-                    <Text style={{ color: '#4285F4', fontWeight: 'bold', marginLeft: 6 }}>Novo perímetro</Text>
-                </TouchableOpacity>
+                    <Box style={layout.linhaBotao}>
+                        <Icone nome="add" tamanho={22} cor="primariaTexto" />
+                        <Texto variant="botao" marginLeft="s">
+                            Novo perímetro
+                        </Texto>
+                    </Box>
+                </Botao>
 
                 {pedidoDeCriacao && (
-                    <View
-                        style={{
-                            marginTop: 12,
-                            padding: 12,
-                            borderRadius: 8,
-                            backgroundColor: '#fff7e0',
-                            borderLeftWidth: 4,
-                            borderLeftColor: '#f0a500',
-                        }}
+                    <Box
+                        backgroundColor="avisoFundo"
+                        padding="m"
+                        marginTop="s"
                     >
-                        <Text style={{ fontWeight: 'bold' }}>Pedido de criação pendente</Text>
-                        <Text style={{ color: 'gray' }}>{pedidoDeCriacao.nome}</Text>
-                    </View>
+                        <Texto variant="rotulo" color="avisoTexto">
+                            Pedido de criação pendente
+                        </Texto>
+                        <Texto variant="corpo" color="avisoTexto">
+                            {pedidoDeCriacao.nome}
+                        </Texto>
+                    </Box>
                 )}
-            </View>
+            </Box>
 
             {locais.length === 0 ? (
-                <Text style={{ color: 'gray', textAlign: 'center', marginTop: 24 }}>
+                <Texto variant="legenda" textAlign="center" style={layout.vazio}>
                     Nenhum perímetro cadastrado.
-                </Text>
+                </Texto>
             ) : (
                 locais.map((local) => {
                     const pendente = pedidoDoLocal(local.id);
                     return (
-                        <View
+                        <Cartao
                             key={local.id}
-                            style={{
-                                backgroundColor: 'white',
-                                marginHorizontal: 12,
-                                marginTop: 10,
-                                padding: 14,
-                                borderRadius: 10,
-                            }}
+                            variant="elevado"
+                            marginHorizontal="m"
+                            marginTop="s"
                         >
-                            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                                <View style={{ flex: 1 }}>
-                                    <Text style={{ fontSize: 16, fontWeight: 'bold' }}>{local.nome}</Text>
-                                    <Text style={{ color: 'gray' }}>
+                            <Box flexDirection="row" alignItems="center">
+                                <Box flex={1}>
+                                    <Texto variant="rotulo">{local.nome}</Texto>
+                                    <Texto variant="legenda">
                                         {formatarCoordenada(local.latitude)}, {formatarCoordenada(local.longitude)}
-                                    </Text>
-                                    <Text style={{ color: 'gray' }}>Raio de {local.raioMetros} metros</Text>
-                                </View>
+                                    </Texto>
+                                    <Texto variant="legenda">Raio de {local.raioMetros} metros</Texto>
+                                </Box>
 
-                                <TouchableOpacity
+                                <BotaoIcone
+                                    nome="pencil"
+                                    tamanho={22}
+                                    cor="primariaSuave"
+                                    acessibilidade={`Editar ${local.nome}`}
                                     onPress={() => abrirEdicao(local)}
-                                    style={{ padding: 8 }}
-                                    accessibilityLabel={`Editar ${local.nome}`}
-                                >
-                                    <Ionicons name="pencil" size={22} color="#4285F4" />
-                                </TouchableOpacity>
+                                />
 
-                                <TouchableOpacity
+                                <BotaoIcone
+                                    nome="trash"
+                                    tamanho={22}
+                                    cor="erro"
+                                    acessibilidade={`Excluir ${local.nome}`}
                                     onPress={() => confirmarExclusao(local)}
-                                    style={{ padding: 8 }}
-                                    accessibilityLabel={`Excluir ${local.nome}`}
-                                >
-                                    <Ionicons name="trash" size={22} color="#d93025" />
-                                </TouchableOpacity>
-                            </View>
+                                />
+                            </Box>
 
                             {pendente && (
-                                <Text style={{ color: '#b06000', marginTop: 8 }}>
+                                <Texto variant="legenda" color="aviso" marginTop="s">
                                     Pedido de {ROTULO_TIPO[pendente.tipo]} pendente de aprovação.
-                                </Text>
+                                </Texto>
                             )}
-                        </View>
+                        </Cartao>
                     );
                 })
             )}
 
             <Modal visible={modalVisivel} transparent={true} animationType="slide">
-                <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
-                    <View style={{ backgroundColor: 'white', padding: 20, borderRadius: 10, width: '90%' }}>
-                        <Text style={{ fontSize: 18, fontWeight: 'bold', marginBottom: 10 }}>
+                <Box flex={1} justifyContent="center" alignItems="center">
+                    <Cartao variant="elevado" style={layout.modalCaixa}>
+                        <Texto variant="rotulo" marginBottom="s">
                             {modo === 'criar' ? 'Novo Perímetro' : 'Editar Perímetro'}
-                        </Text>
+                        </Texto>
 
-                        <TextInput
+                        <Campo
+                            variant="padrao"
                             placeholder="Nome do perímetro"
-                            placeholderTextColor={COR_PLACEHOLDER}
                             value={nome}
                             onChangeText={setNome}
-                            style={estilos.input}
+                            style={layout.campo}
                         />
-                        <TextInput
+                        <Campo
+                            variant="padrao"
                             placeholder="Raio em metros (100 a 150)"
-                            placeholderTextColor={COR_PLACEHOLDER}
                             value={raio}
                             onChangeText={setRaio}
-                            style={estilos.input}
+                            style={layout.campo}
                             keyboardType="number-pad"
                         />
 
-                        <TouchableOpacity
-                            style={{
-                                flexDirection: 'row',
-                                alignItems: 'center',
-                                justifyContent: 'center',
-                                paddingVertical: 10,
-                                marginBottom: 8,
-                                borderRadius: 8,
-                                backgroundColor: '#e8f0fe',
-                            }}
+                        <Botao
+                            variant="secundario"
                             onPress={usarLocalizacaoAtual}
                             disabled={lendoGps || enviando}
+                            style={layout.botaoLocalizacao}
                         >
-                            <Ionicons name="locate" size={20} color="#4285F4" />
-                            <Text style={{ color: '#4285F4', fontWeight: 'bold', marginLeft: 6 }}>
-                                {lendoGps ? 'Lendo localização...' : 'Usar minha localização atual'}
-                            </Text>
-                        </TouchableOpacity>
+                            <Box style={layout.linhaBotao}>
+                                <Icone nome="locate" tamanho={20} cor="primaria" />
+                                <Texto variant="botao" color="primaria" marginLeft="s">
+                                    {lendoGps ? 'Lendo localização...' : 'Usar minha localização atual'}
+                                </Texto>
+                            </Box>
+                        </Botao>
 
-                        <TextInput
+                        <Campo
+                            variant="padrao"
                             placeholder="Latitude"
-                            placeholderTextColor={COR_PLACEHOLDER}
                             value={latitude}
                             onChangeText={setLatitude}
-                            style={estilos.input}
+                            style={layout.campo}
                             keyboardType="numbers-and-punctuation"
                             autoCapitalize="none"
                         />
-                        <TextInput
+                        <Campo
+                            variant="padrao"
                             placeholder="Longitude"
-                            placeholderTextColor={COR_PLACEHOLDER}
                             value={longitude}
                             onChangeText={setLongitude}
-                            style={estilos.input}
+                            style={layout.campo}
                             keyboardType="numbers-and-punctuation"
                             autoCapitalize="none"
                         />
 
-                        <TouchableOpacity
-                            style={estilos.botaoModalSalvar}
+                        <Botao
+                            variant="primario"
                             onPress={confirmarSalvar}
                             disabled={enviando}
+                            style={layout.botao}
                         >
-                            <Text style={{ color: 'white', fontWeight: 'bold', textAlign: 'center' }}>
+                            <Texto variant="botao" textAlign="center">
                                 {enviando ? 'Enviando...' : 'Enviar pedido'}
-                            </Text>
-                        </TouchableOpacity>
+                            </Texto>
+                        </Botao>
 
-                        <TouchableOpacity style={estilos.botaoModalFechar} onPress={fecharModal}>
-                            <Text style={{ textAlign: 'center' }}>Cancelar</Text>
-                        </TouchableOpacity>
-                    </View>
-                </View>
+                        <Botao
+                            variant="secundario"
+                            onPress={fecharModal}
+                            style={layout.botao}
+                        >
+                            <Texto variant="botao" color="texto" textAlign="center">
+                                Cancelar
+                            </Texto>
+                        </Botao>
+                    </Cartao>
+                </Box>
             </Modal>
-        </ScrollView>
+        </TelaRolavel>
     );
 }

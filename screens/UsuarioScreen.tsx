@@ -1,21 +1,73 @@
 import React, { useState, useEffect } from 'react';
-import {
-    View,
-    Text,
-    TextInput,
-    TouchableOpacity,
-    ScrollView,
-    Modal,
-    Alert,
-    ActivityIndicator,
-} from 'react-native';
+import { ActivityIndicator, Alert, Modal, StyleSheet } from 'react-native';
+import { useTheme } from '@shopify/restyle';
 
 import { api, mensagemDeErro } from '../api';
-import estilos, { COR_PLACEHOLDER } from '../estilos';
+import {
+    Botao,
+    Box,
+    Campo,
+    Cartao,
+    Icone,
+    Tela,
+    TelaRolavel,
+    Texto,
+} from '../estilos';
+import type { Tema } from '../estilos';
 import InputSenha from '../InputSenha';
 import FormularioRecuperarSenha from './FormularioRecuperarSenha';
 import type { UsuarioInfo } from '../types';
 import type { PreferenciaTema } from '../tema-preferencia';
+
+const layout = StyleSheet.create({
+    conteudo: {
+        padding: 20,
+        paddingBottom: 32,
+    },
+    subtitulo: {
+        marginBottom: 20,
+    },
+    cartao: {
+        marginBottom: 20,
+    },
+    campo: {
+        marginBottom: 10,
+    },
+    botao: {
+        marginTop: 4,
+    },
+    modalCaixa: {
+        width: '90%',
+    },
+    modalBotao: {
+        marginTop: 10,
+    },
+    link: {
+        marginTop: 14,
+    },
+    opcoes: {
+        flexDirection: 'row',
+        gap: 8,
+    },
+    opcao: {
+        flex: 1,
+    },
+    opcaoConteudo: {
+        alignItems: 'center',
+    },
+    opcaoRotulo: {
+        marginTop: 4,
+    },
+    opcaoCheck: {
+        marginTop: 4,
+    },
+});
+
+const OPCOES_TEMA: { valor: PreferenciaTema; rotulo: string; icone: string }[] = [
+    { valor: 'claro', rotulo: 'Claro', icone: 'sunny' },
+    { valor: 'escuro', rotulo: 'Escuro', icone: 'moon' },
+    { valor: 'sistema', rotulo: 'Sistema', icone: 'phone-portrait' },
+];
 
 type UsuarioScreenProps = {
     token: string;
@@ -27,9 +79,16 @@ type UsuarioScreenProps = {
 /**
  * Mostrar e editar os dados do usuário logado, além da troca e da recuperação de senha.
  * Recebe token, usado como credencial; e aoAtualizarNome, opcional, chamada com o novo nome
- * para o cabeçalho do app acompanhar a alteração.
+ * para o cabeçalho do app acompanhar a alteração. Também recebe a preferência de tema atual
+ * e o comando de troca, exibidos na seção Aparência.
  */
-export default function UsuarioScreen({ token, aoAtualizarNome }: UsuarioScreenProps) {
+export default function UsuarioScreen({
+    token,
+    aoAtualizarNome,
+    preferenciaTema = 'sistema',
+    aoMudarTema,
+}: UsuarioScreenProps) {
+    const tema = useTheme<Tema>();
     const [dados, setDados] = useState<UsuarioInfo | null>(null);
     const [carregando, setCarregando] = useState(true);
 
@@ -135,78 +194,146 @@ export default function UsuarioScreen({ token, aoAtualizarNome }: UsuarioScreenP
         }
     };
 
+    /**
+     * Trocar a preferência de tema na hora e avisar quando a gravação falhar.
+     *
+     * A troca visual já aconteceu dentro do provedor de tema; a falha de gravação
+     * aparece por Alert sem desfazer a escolha da sessão.
+     *
+     * @param {PreferenciaTema} preferencia Preferência escolhida no controle de aparência.
+     */
+    const escolherTema = async (preferencia: PreferenciaTema) => {
+        if (!aoMudarTema) return;
+        try {
+            await aoMudarTema(preferencia);
+        } catch (e) {
+            Alert.alert('Erro', mensagemDeErro(e));
+        }
+    };
+
     if (carregando) {
         return (
-            <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-                <ActivityIndicator size="large" color="#4285F4" />
-            </View>
+            <Tela alignItems="center" justifyContent="center">
+                <ActivityIndicator size="large" color={tema.colors.primaria} />
+            </Tela>
         );
     }
 
     return (
-        <ScrollView style={estilos.containerUsuario}>
-            <Text style={estilos.usuarioTitulo}>{dados?.nome}</Text>
-            <Text style={estilos.usuarioSubtitulo}>
+        <TelaRolavel contentContainerStyle={layout.conteudo}>
+            <Texto variant="titulo" textAlign="center" marginBottom="xs">
+                {dados?.nome}
+            </Texto>
+            <Texto variant="legenda" textAlign="center" style={layout.subtitulo}>
                 @{dados?.usuario} {dados?.tipo === 'coordenador' ? '• Coordenador' : '• Funcionário'}
-            </Text>
+            </Texto>
 
-            <View style={estilos.usuarioCartao}>
-                <Text style={estilos.usuarioSecaoTitulo}>Meus dados</Text>
-                <TextInput
+            <Cartao variant="elevado" style={layout.cartao}>
+                <Texto variant="rotulo" marginBottom="m">Meus dados</Texto>
+                <Campo
+                    variant="padrao"
                     placeholder="Nome"
-                    placeholderTextColor={COR_PLACEHOLDER}
                     value={nome}
                     onChangeText={setNome}
-                    style={estilos.usuarioInput}
+                    style={layout.campo}
                 />
-                <TextInput
+                <Campo
+                    variant="padrao"
                     placeholder="Número"
-                    placeholderTextColor={COR_PLACEHOLDER}
                     value={numero}
                     onChangeText={setNumero}
-                    style={estilos.usuarioInput}
+                    style={layout.campo}
                     keyboardType="phone-pad"
                 />
-                <TextInput
+                <Campo
+                    variant="padrao"
                     placeholder="Email"
-                    placeholderTextColor={COR_PLACEHOLDER}
                     value={email}
                     onChangeText={setEmail}
-                    style={estilos.usuarioInput}
+                    style={layout.campo}
                     keyboardType="email-address"
                     autoCapitalize="none"
                 />
-                <TouchableOpacity
-                    style={estilos.usuarioBotaoSalvar}
+                <Botao
+                    variant="primario"
                     onPress={salvarDados}
                     disabled={salvandoDados}
+                    style={layout.botao}
                 >
-                    <Text style={{ color: 'white', fontWeight: 'bold', textAlign: 'center' }}>
+                    <Texto variant="botao" textAlign="center">
                         {salvandoDados ? 'Salvando...' : 'Salvar dados'}
-                    </Text>
-                </TouchableOpacity>
-            </View>
+                    </Texto>
+                </Botao>
+            </Cartao>
 
             {dados?.hasSenha && (
-                <View style={estilos.usuarioCartao}>
-                    <Text style={estilos.usuarioSecaoTitulo}>Segurança</Text>
-                    <TouchableOpacity
-                        style={estilos.usuarioBotaoSalvar}
+                <Cartao variant="elevado" style={layout.cartao}>
+                    <Texto variant="rotulo" marginBottom="m">Segurança</Texto>
+                    <Botao
+                        variant="primario"
                         onPress={() => setModalSenhaVisivel(true)}
                     >
-                        <Text style={{ color: 'white', fontWeight: 'bold', textAlign: 'center' }}>
+                        <Texto variant="botao" textAlign="center">
                             Trocar senha
-                        </Text>
-                    </TouchableOpacity>
-                </View>
+                        </Texto>
+                    </Botao>
+                </Cartao>
             )}
 
+            <Cartao variant="elevado" style={layout.cartao}>
+                <Texto variant="rotulo" marginBottom="xs">Aparência</Texto>
+                <Texto variant="legenda" marginBottom="m">A escolha vale para este aparelho.</Texto>
+                <Box style={layout.opcoes}>
+                    {OPCOES_TEMA.map((opcao) => {
+                        const selecionada = preferenciaTema === opcao.valor;
+                        return (
+                            <Botao
+                                key={opcao.valor}
+                                variant="secundario"
+                                onPress={() => void escolherTema(opcao.valor)}
+                                accessibilityRole="radio"
+                                accessibilityLabel={opcao.rotulo}
+                                accessibilityState={{ checked: selecionada }}
+                                style={[
+                                    layout.opcao,
+                                    selecionada ? { borderColor: tema.colors.primaria } : null,
+                                ]}
+                            >
+                                <Box style={layout.opcaoConteudo}>
+                                    <Icone
+                                        nome={opcao.icone}
+                                        tamanho={20}
+                                        cor={selecionada ? 'primaria' : 'textoSuave'}
+                                    />
+                                    <Texto
+                                        variant="legenda"
+                                        color={selecionada ? 'primaria' : 'texto'}
+                                        style={layout.opcaoRotulo}
+                                    >
+                                        {opcao.rotulo}
+                                    </Texto>
+                                    {selecionada && (
+                                        <Icone
+                                            nome="checkmark-circle"
+                                            tamanho={16}
+                                            cor="primaria"
+                                            style={layout.opcaoCheck}
+                                            testID={`check-${opcao.valor}`}
+                                        />
+                                    )}
+                                </Box>
+                            </Botao>
+                        );
+                    })}
+                </Box>
+            </Cartao>
+
             <Modal visible={modalSenhaVisivel} transparent={true} animationType="slide">
-                <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
-                    <View style={estilos.usuarioModalCaixa}>
+                <Box flex={1} justifyContent="center" alignItems="center">
+                    <Cartao variant="elevado" style={layout.modalCaixa}>
                         {mostrandoEsqueciSenha ? (
                             <>
-                                <Text style={estilos.usuarioSecaoTitulo}>Recuperar senha</Text>
+                                <Texto variant="rotulo" marginBottom="m">Recuperar senha</Texto>
                                 <FormularioRecuperarSenha
                                     empresa={dados?.empresa ?? ''}
                                     onVoltar={() => setMostrandoEsqueciSenha(false)}
@@ -215,60 +342,62 @@ export default function UsuarioScreen({ token, aoAtualizarNome }: UsuarioScreenP
                             </>
                         ) : (
                             <>
-                                <Text style={estilos.usuarioSecaoTitulo}>Trocar senha</Text>
+                                <Texto variant="rotulo" marginBottom="m">Trocar senha</Texto>
 
                                 <InputSenha
                                     placeholder="Senha atual"
                                     value={senhaAtual}
                                     onChangeText={setSenhaAtual}
-                                    style={{ marginBottom: 12 }}
+                                    style={layout.campo}
                                 />
                                 <InputSenha
                                     placeholder="Nova senha"
                                     value={senhaNova}
                                     onChangeText={setSenhaNova}
-                                    style={{ marginBottom: 12 }}
+                                    style={layout.campo}
                                 />
                                 <InputSenha
                                     placeholder="Confirmar nova senha"
                                     value={senhaConfirmar}
                                     onChangeText={setSenhaConfirmar}
-                                    style={{ marginBottom: 12 }}
+                                    style={layout.campo}
                                 />
 
-                                <TouchableOpacity
-                                    style={estilos.usuarioBotaoSalvar}
+                                <Botao
+                                    variant="primario"
                                     onPress={salvarSenha}
                                     disabled={salvandoSenha}
+                                    style={layout.botao}
                                 >
-                                    <Text style={{ color: 'white', fontWeight: 'bold', textAlign: 'center' }}>
+                                    <Texto variant="botao" textAlign="center">
                                         {salvandoSenha ? 'Salvando...' : 'Confirmar'}
-                                    </Text>
-                                </TouchableOpacity>
+                                    </Texto>
+                                </Botao>
 
-                                <TouchableOpacity style={estilos.botaoModalDeletar} onPress={fecharModalSenha}>
-                                    <Text style={{ color: 'white', fontWeight: 'bold', textAlign: 'center' }}>
+                                <Botao
+                                    variant="secundario"
+                                    onPress={fecharModalSenha}
+                                    style={layout.modalBotao}
+                                >
+                                    <Texto variant="botao" color="texto" textAlign="center">
                                         Cancelar
-                                    </Text>
-                                </TouchableOpacity>
+                                    </Texto>
+                                </Botao>
 
-                                <TouchableOpacity onPress={() => setMostrandoEsqueciSenha(true)}>
-                                    <Text
-                                        style={{
-                                            color: 'red',
-                                            fontWeight: 'bold',
-                                            textAlign: 'center',
-                                            marginTop: 14,
-                                        }}
-                                    >
+                                <Botao
+                                    variant="texto"
+                                    onPress={() => setMostrandoEsqueciSenha(true)}
+                                    style={layout.link}
+                                >
+                                    <Texto variant="link" textAlign="center">
                                         Esqueci minha senha
-                                    </Text>
-                                </TouchableOpacity>
+                                    </Texto>
+                                </Botao>
                             </>
                         )}
-                    </View>
-                </View>
+                    </Cartao>
+                </Box>
             </Modal>
-        </ScrollView>
+        </TelaRolavel>
     );
 }
