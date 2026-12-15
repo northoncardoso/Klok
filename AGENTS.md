@@ -38,6 +38,15 @@ Plano de implementação em `docs/superpowers/plans/`.
 Registro do subagent-driven-development em `.superpowers/sdd/`, que fica fora do
 git.
 
+## Design system
+
+`estilos.ts` é o design system central do app. Ele define os temas claro e
+escuro, os tokens de cor, espaçamento, raios e as variantes de cada
+componente. Novas telas usam os componentes de `estilos.ts` (Tela,
+TelaRolaval, Box, Texto, Cartao, Campo, Botao, BotaoIcone, Linha, Icone e
+BoxAnimado) e as variantes, sem escrever cores, medidas ou valores fixos de
+tema fora dele.
+
 ## Como rodar e testar
 
 - Backend: `cd klok-api` e `npm test`. Hoje são 273 testes. Exige Node 22.5 ou mais

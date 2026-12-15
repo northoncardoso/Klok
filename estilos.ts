@@ -5,9 +5,6 @@ import { createBox, createText, createRestyleComponent, createTheme, createVaria
 import { Ionicons } from '@expo/vector-icons';
 import type { VariantProps } from '@shopify/restyle';
 
-/** Cinza fraco dos textos de placeholder, legível sobre o fundo branco do app. */
-export const COR_PLACEHOLDER = '#9e9e9e';
-
     const estilos = StyleSheet.create({
 
         // Estilos tela de funcionários
