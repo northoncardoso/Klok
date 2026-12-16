@@ -12,6 +12,8 @@ test('os tokens dos dois temas atendem o contraste mínimo', () => {
         expect(contrasteEntre(tema.colors.avisoTexto, tema.colors.avisoFundo)).toBeGreaterThanOrEqual(4.5);
         expect(contrasteEntre(tema.colors.sucessoTexto, tema.colors.sucessoFundo)).toBeGreaterThanOrEqual(4.5);
         expect(contrasteEntre(tema.colors.primariaSuave, tema.colors.superficie)).toBeGreaterThanOrEqual(3);
+        expect(contrasteEntre(tema.colors.borda, tema.colors.superficie)).toBeGreaterThanOrEqual(3);
+        expect(contrasteEntre(tema.colors.bordaForte, tema.colors.superficie)).toBeGreaterThanOrEqual(3);
     });
 });
 
@@ -40,8 +42,8 @@ test('os tokens dos dois temas seguem a tabela do design', () => {
             primaria: '#1565c0',
             primariaSuave: '#1e90ff',
             primariaTexto: '#ffffff',
-            borda: '#cbd5e1',
-            bordaForte: '#94a3b8',
+            borda: '#767676',
+            bordaForte: '#475569',
             erro: '#b91c1c',
             erroFundo: '#fde8e8',
             erroTexto: '#b91c1c',
@@ -67,8 +69,8 @@ test('os tokens dos dois temas seguem a tabela do design', () => {
             primaria: '#90caf9',
             primariaSuave: '#64b5f6',
             primariaTexto: '#0b1f33',
-            borda: '#475569',
-            bordaForte: '#64748b',
+            borda: '#64748b',
+            bordaForte: '#94a3b8',
             erro: '#fca5a5',
             erroFundo: '#3b1212',
             erroTexto: '#fca5a5',

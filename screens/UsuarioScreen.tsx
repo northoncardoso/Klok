@@ -63,7 +63,7 @@ const layout = StyleSheet.create({
     },
 });
 
-const OPCOES_TEMA: { valor: PreferenciaTema; rotulo: string; icone: string }[] = [
+const OPCOES_TEMA: { valor: PreferenciaTema; rotulo: string; icone: 'sunny' | 'moon' | 'phone-portrait' }[] = [
     { valor: 'claro', rotulo: 'Claro', icone: 'sunny' },
     { valor: 'escuro', rotulo: 'Escuro', icone: 'moon' },
     { valor: 'sistema', rotulo: 'Sistema', icone: 'phone-portrait' },

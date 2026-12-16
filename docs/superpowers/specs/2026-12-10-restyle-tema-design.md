@@ -134,8 +134,8 @@ contrastes calculados abaixo.
 | `primaria` | `#1565c0` | Botões, links e seleção |
 | `primariaSuave` | `#1e90ff` | Detalhes decorativos e ícones |
 | `primariaTexto` | `#ffffff` | Texto sobre a primária |
-| `borda` | `#cbd5e1` | Bordas de campos e cartões |
-| `bordaForte` | `#94a3b8` | Bordas com ênfase |
+| `borda` | `#767676` | Bordas de campos e cartões |
+| `bordaForte` | `#475569` | Bordas com ênfase |
 | `erro` | `#b91c1c` | Texto e ícone de erro |
 | `erroFundo` | `#fde8e8` | Fundo de aviso de erro |
 | `erroTexto` | `#b91c1c` | Texto sobre `erroFundo` |
@@ -162,8 +162,8 @@ contrastes calculados abaixo.
 | `primaria` | `#90caf9` | Botões, links e seleção |
 | `primariaSuave` | `#64b5f6` | Detalhes decorativos e ícones |
 | `primariaTexto` | `#0b1f33` | Texto sobre a primária |
-| `borda` | `#475569` | Bordas de campos e cartões |
-| `bordaForte` | `#64748b` | Bordas com ênfase |
+| `borda` | `#64748b` | Bordas de campos e cartões |
+| `bordaForte` | `#94a3b8` | Bordas com ênfase |
 | `erro` | `#fca5a5` | Texto e ícone de erro |
 | `erroFundo` | `#3b1212` | Fundo de aviso de erro |
 | `erroTexto` | `#fca5a5` | Texto sobre `erroFundo` |
@@ -182,6 +182,8 @@ contrastes calculados abaixo.
 |---|---|
 | Claro, texto sobre fundo | 13,53:1 |
 | Claro, texto sobre superfície | 14,76:1 |
+| Claro, borda sobre superfície | 4,54:1 |
+| Claro, bordaForte sobre superfície | 7,58:1 |
 | Claro, texto suave sobre superfície | 6,46:1 |
 | Claro, placeholder sobre superfície | 4,83:1 |
 | Claro, texto de botão sobre primária | 5,75:1 |
@@ -190,6 +192,8 @@ contrastes calculados abaixo.
 | Claro, sucesso sobre `sucessoFundo` | 6,81:1 |
 | Escuro, texto sobre fundo | 17,18:1 |
 | Escuro, texto sobre superfície | 15,29:1 |
+| Escuro, borda sobre superfície | 3,50:1 |
+| Escuro, bordaForte sobre superfície | 6,50:1 |
 | Escuro, texto suave sobre superfície | 11,23:1 |
 | Escuro, placeholder sobre superfície | 6,57:1 |
 | Escuro, texto de botão sobre primária | 9,54:1 |

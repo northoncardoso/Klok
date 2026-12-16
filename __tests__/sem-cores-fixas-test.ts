@@ -16,6 +16,10 @@ const padroes = [
     /fontWeight:/,
     /placeholderTextColor:/,
     /sombra:/,
+    /shadowOpacity:/,
+    /shadowOffset:/,
+    /shadowRadius:/,
+    /elevation:/,
 ];
 
 test('nenhum arquivo migrado tem cores, medidas ou valores fixos de tema', () => {
