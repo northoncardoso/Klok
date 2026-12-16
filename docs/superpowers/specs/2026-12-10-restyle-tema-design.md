@@ -435,3 +435,11 @@ Regras da migração:
 - Conferir no prebuild se o `uiMode` continua em `configChanges`.
 - Dividir as tarefas do plano e escolher quais telas podem ser migradas em
   paralelo.
+
+## Decisão de build
+
+O app Android usa o endereço padrão `http://10.0.2.2:3000` para falar com o
+backend. Como o targetSdk é 28 ou mais, o Android bloqueia tráfego http por
+padrão. O plugin de propriedades de build foi adicionado ao `app.json` com
+`android.usesCleartextTraffic: true`, e o prebuild passa a gerar o flag no
+manifest.
