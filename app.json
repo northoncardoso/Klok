@@ -23,6 +23,14 @@
         {
           "locationWhenInUsePermission": "O Klok usa sua localização apenas para confirmar a batida de ponto."
         }
+      ],
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "usesCleartextTraffic": true
+          }
+        }
       ]
     ],
     "owner": "northoncardoso"
