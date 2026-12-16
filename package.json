@@ -15,7 +15,9 @@
   "dependencies": {
     "@expo/vector-icons": "^15.0.2",
     "@react-native-google-signin/google-signin": "^16.1.4",
+    "@shopify/restyle": "2.4.5",
     "expo": "~57.0.9",
+    "expo-build-properties": "~57.0.24",
     "expo-dev-client": "~57.0.10",
     "expo-location": "~57.0.24",
     "expo-secure-store": "~57.0.2",

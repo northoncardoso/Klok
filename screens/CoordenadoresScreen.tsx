@@ -1,18 +1,31 @@
 import React, { useEffect, useState } from 'react';
-import {
-    Alert,
-    Modal,
-    ScrollView,
-    Text,
-    TextInput,
-    TouchableOpacity,
-    View,
-} from 'react-native';
+import { Alert, Modal, StyleSheet } from 'react-native';
 
 import { api, mensagemDeErro } from '../api';
-import estilos, { COR_PLACEHOLDER } from '../estilos';
+import { Box, Botao, Campo, Cartao, TelaRolavel, Texto } from '../estilos';
 import InputSenha from '../InputSenha';
 import type { Coordenador } from '../types';
+
+const layout = StyleSheet.create({
+    conteudo: {
+        paddingBottom: 24,
+    },
+    botaoCriar: {
+        alignSelf: 'center',
+        marginVertical: 24,
+        paddingVertical: 12,
+        paddingHorizontal: 20,
+    },
+    modalCaixa: {
+        width: '90%',
+    },
+    campo: {
+        marginBottom: 10,
+    },
+    botao: {
+        marginTop: 10,
+    },
+});
 
 type CoordenadoresScreenProps = {
     token: string;
@@ -93,51 +106,44 @@ export default function CoordenadoresScreen({ token }: CoordenadoresScreenProps)
     };
 
     return (
-        <ScrollView>
-            <TouchableOpacity
-                style={estilos.containerCriarNovoFuncionario}
+        <TelaRolavel contentContainerStyle={layout.conteudo}>
+            <Botao
+                variant="primario"
                 onPress={() => setModalVisivel(true)}
+                style={layout.botaoCriar}
             >
-                <View style={estilos.circuloImg}>
-                    <View style={estilos.img} />
-                    <View style={estilos.corpoImg} />
-                </View>
-                <Text style={{ textAlign: 'center', color: 'black', fontSize: 18, fontWeight: 'bold' }}>
+                <Texto variant="botao" textAlign="center">
                     Criar Novo Coordenador
-                </Text>
-            </TouchableOpacity>
+                </Texto>
+            </Botao>
 
             {lista.map((coordenador) => (
-                <View
+                <Cartao
                     key={coordenador.id}
-                    style={{
-                        backgroundColor: 'white',
-                        marginHorizontal: 12,
-                        marginTop: 10,
-                        padding: 14,
-                        borderRadius: 10,
-                    }}
+                    variant="elevado"
+                    marginHorizontal="m"
+                    marginTop="s"
                 >
-                    <Text style={{ fontSize: 16, fontWeight: 'bold' }}>{coordenador.nome}</Text>
-                    <Text style={{ color: 'gray' }}>@{coordenador.usuario}</Text>
-                    {!!coordenador.email && <Text style={{ color: 'gray' }}>{coordenador.email}</Text>}
-                    {!!coordenador.numero && <Text style={{ color: 'gray' }}>{coordenador.numero}</Text>}
-                </View>
+                    <Texto variant="rotulo">{coordenador.nome}</Texto>
+                    <Texto variant="legenda">@{coordenador.usuario}</Texto>
+                    {!!coordenador.email && <Texto variant="legenda">{coordenador.email}</Texto>}
+                    {!!coordenador.numero && <Texto variant="legenda">{coordenador.numero}</Texto>}
+                </Cartao>
             ))}
 
             <Modal visible={modalVisivel} transparent={true} animationType="slide">
-                <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
-                    <View style={{ backgroundColor: 'white', padding: 20, borderRadius: 10, width: '90%' }}>
-                        <Text style={{ fontSize: 18, fontWeight: 'bold', marginBottom: 10 }}>
+                <Box flex={1} justifyContent="center" alignItems="center">
+                    <Cartao variant="elevado" style={layout.modalCaixa}>
+                        <Texto variant="rotulo" marginBottom="s">
                             Novo Coordenador
-                        </Text>
+                        </Texto>
 
-                        <TextInput
+                        <Campo
+                            variant="padrao"
                             placeholder="Usuário"
-                            placeholderTextColor={COR_PLACEHOLDER}
                             value={usuario}
                             onChangeText={setUsuario}
-                            style={estilos.input}
+                            style={layout.campo}
                             autoCapitalize="none"
                             autoCorrect={false}
                         />
@@ -145,52 +151,56 @@ export default function CoordenadoresScreen({ token }: CoordenadoresScreenProps)
                             placeholder="Senha"
                             value={senha}
                             onChangeText={setSenha}
-                            style={estilos.input}
+                            style={layout.campo}
                         />
-                        <TextInput
+                        <Campo
+                            variant="padrao"
                             placeholder="Nome"
-                            placeholderTextColor={COR_PLACEHOLDER}
                             value={nome}
                             onChangeText={setNome}
-                            style={estilos.input}
+                            style={layout.campo}
                         />
-                        <TextInput
+                        <Campo
+                            variant="padrao"
                             placeholder="Email"
-                            placeholderTextColor={COR_PLACEHOLDER}
                             value={email}
                             onChangeText={setEmail}
-                            style={estilos.input}
+                            style={layout.campo}
                             keyboardType="email-address"
                             autoCapitalize="none"
                         />
-                        <TextInput
+                        <Campo
+                            variant="padrao"
                             placeholder="Número"
-                            placeholderTextColor={COR_PLACEHOLDER}
                             value={numero}
                             onChangeText={setNumero}
-                            style={estilos.input}
+                            style={layout.campo}
                             keyboardType="phone-pad"
                         />
 
-                        <TouchableOpacity
-                            style={estilos.botaoModalSalvar}
+                        <Botao
+                            variant="primario"
                             onPress={criar}
                             disabled={salvando}
+                            style={layout.botao}
                         >
-                            <Text style={{ color: 'white', fontWeight: 'bold', textAlign: 'center' }}>
+                            <Texto variant="botao" textAlign="center">
                                 {salvando ? 'Salvando...' : 'Salvar'}
-                            </Text>
-                        </TouchableOpacity>
+                            </Texto>
+                        </Botao>
 
-                        <TouchableOpacity
-                            style={estilos.botaoModalFechar}
+                        <Botao
+                            variant="secundario"
                             onPress={() => setModalVisivel(false)}
+                            style={layout.botao}
                         >
-                            <Text style={{ textAlign: 'center' }}>Cancelar</Text>
-                        </TouchableOpacity>
-                    </View>
-                </View>
+                            <Texto variant="botao" color="texto" textAlign="center">
+                                Cancelar
+                            </Texto>
+                        </Botao>
+                    </Cartao>
+                </Box>
             </Modal>
-        </ScrollView>
+        </TelaRolavel>
     );
 }

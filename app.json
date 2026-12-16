@@ -3,6 +3,7 @@
     "name": "Klok",
     "slug": "myreactjobs",
     "scheme": "klok",
+    "userInterfaceStyle": "automatic",
     "android": {
       "package": "com.northoncardoso.klok"
     },
@@ -21,6 +22,14 @@
         "expo-location",
         {
           "locationWhenInUsePermission": "O Klok usa sua localização apenas para confirmar a batida de ponto."
+        }
+      ],
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "usesCleartextTraffic": true
+          }
         }
       ]
     ],

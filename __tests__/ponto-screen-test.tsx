@@ -1,8 +1,10 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { ThemeProvider } from '@shopify/restyle';
 import { Alert } from 'react-native';
 
 import PontoScreen from '../screens/PontoScreen';
 import { api } from '../api';
+import { temaClaro } from '../estilos';
 import {
     abrirConfiguracoesDeLocalizacao,
     abrirConfiguracoesDoApp,
@@ -49,9 +51,18 @@ function acionarBotaoDoAlerta(texto: string) {
     return botoes.find((botao) => botao.text === texto)?.onPress?.();
 }
 
+/** Renderizar a tela de ponto dentro do tema claro. */
+function renderizarPonto() {
+    return render(
+        <ThemeProvider theme={temaClaro}>
+            <PontoScreen token="tok" />
+        </ThemeProvider>
+    );
+}
+
 test('serviço desligado bloqueia a batida e oferece a localização do sistema', async () => {
     obterCoordenadaMock.mockResolvedValue({ motivo: 'servico' });
-    await render(<PontoScreen token="tok" />);
+    await renderizarPonto();
 
     await fireEvent.press(screen.getByText('Bater o Ponto'));
 
@@ -73,7 +84,7 @@ test('serviço desligado bloqueia a batida e oferece a localização do sistema'
 
 test('permissão negada bloqueia a batida e abre as configurações do app', async () => {
     obterCoordenadaMock.mockResolvedValue({ motivo: 'permissao' });
-    await render(<PontoScreen token="tok" />);
+    await renderizarPonto();
 
     await fireEvent.press(screen.getByText('Bater o Ponto'));
 
@@ -94,7 +105,7 @@ test('permissão negada bloqueia a batida e abre as configurações do app', asy
 
 test('permissão aproximada bloqueia a batida e abre as configurações do app', async () => {
     obterCoordenadaMock.mockResolvedValue({ motivo: 'precisao' });
-    await render(<PontoScreen token="tok" />);
+    await renderizarPonto();
 
     await fireEvent.press(screen.getByText('Bater o Ponto'));
 
@@ -116,7 +127,7 @@ test('permissão aproximada bloqueia a batida e abre as configurações do app',
 
 test('quatro tentativas sem sinal não registram ponto e oferecem tentar de novo', async () => {
     obterCoordenadaMock.mockResolvedValue({ motivo: 'sinal' });
-    await render(<PontoScreen token="tok" />);
+    await renderizarPonto();
 
     await fireEvent.press(screen.getByText('Bater o Ponto'));
 
@@ -133,7 +144,7 @@ test('quatro tentativas sem sinal não registram ponto e oferecem tentar de novo
 
 test('o botão Tentar de novo reinicia a leitura e não registra ponto', async () => {
     obterCoordenadaMock.mockResolvedValue({ motivo: 'sinal' });
-    await render(<PontoScreen token="tok" />);
+    await renderizarPonto();
 
     await fireEvent.press(screen.getByText('Bater o Ponto'));
     await waitFor(() => expect(alerta).toHaveBeenCalled());
@@ -149,7 +160,7 @@ test('o botão Tentar de novo reinicia a leitura e não registra ponto', async (
 test('coordenada válida registra o ponto e mostra a hora', async () => {
     obterCoordenadaMock.mockResolvedValue({ latitude: -23.5, longitude: -46.6, precisaoMetros: 5 });
     apiMock.baterPonto.mockResolvedValue({ id: 1 } as never);
-    await render(<PontoScreen token="tok" />);
+    await renderizarPonto();
 
     await fireEvent.press(screen.getByText('Bater o Ponto'));
 
@@ -172,7 +183,7 @@ test('o botão mostra o contador e reinicia na segunda tentativa', async () => {
             concluir = resolve;
         });
     });
-    await render(<PontoScreen token="tok" />);
+    await renderizarPonto();
 
     const pressao = fireEvent.press(screen.getByText('Bater o Ponto'));
 

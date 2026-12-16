@@ -1,9 +1,10 @@
 import { act, render, screen, userEvent, waitFor } from '@testing-library/react-native';
 import { Alert } from 'react-native';
+import { ThemeProvider } from '@shopify/restyle';
 
 import CoordenadasScreen from '../screens/CoordenadasScreen';
 import { api } from '../api';
-import { COR_PLACEHOLDER } from '../estilos';
+import { temaClaro } from '../estilos';
 import { obterCoordenada } from '../localizacao';
 
 jest.mock('../api', () => ({
@@ -50,7 +51,11 @@ async function acionarBotaoDoAlerta(texto: string) {
 /** Renderizar a tela e esperar a carga inicial da lista de perímetros. */
 async function abrirTela() {
     const usuario = userEvent.setup();
-    await render(<CoordenadasScreen token="tok" />);
+    await render(
+        <ThemeProvider theme={temaClaro}>
+            <CoordenadasScreen token="tok" />
+        </ThemeProvider>
+    );
     await screen.findByText('Novo perímetro');
     return usuario;
 }
@@ -69,18 +74,22 @@ test('mostra o perímetro ativo e a situação do pedido pendente', async () => 
             },
         ],
     });
-    await render(<CoordenadasScreen token="tok" />);
+    await render(
+        <ThemeProvider theme={temaClaro}>
+            <CoordenadasScreen token="tok" />
+        </ThemeProvider>
+    );
 
     expect(await screen.findByText('Sede')).toBeTruthy();
     expect(screen.getByText('Pedido de edição pendente de aprovação.')).toBeTruthy();
 });
 
-test('os campos do modal usam o cinza fraco do placeholder', async () => {
+test('os campos do modal usam o placeholder do tema claro', async () => {
     const usuario = await abrirTela();
     await usuario.press(screen.getByText('Novo perímetro'));
 
     expect(screen.getByPlaceholderText('Nome do perímetro').props.placeholderTextColor).toBe(
-        COR_PLACEHOLDER
+        temaClaro.colors.placeholder
     );
 });
 

@@ -1,9 +1,28 @@
 import React, { useEffect, useState } from 'react';
-import { Alert, ScrollView, Text, TouchableOpacity, View } from 'react-native';
+import { Alert, StyleSheet } from 'react-native';
 
 import { api, mensagemDeErro } from '../api';
-import estilos from '../estilos';
+import { Botao, Box, Cartao, TelaRolavel, Texto } from '../estilos';
 import type { Solicitacao } from '../types';
+
+const layout = StyleSheet.create({
+    conteudo: {
+        paddingBottom: 24,
+    },
+    botaoAtualizar: {
+        alignSelf: 'center',
+        marginVertical: 24,
+        paddingVertical: 12,
+        paddingHorizontal: 20,
+    },
+    linhaBotoes: {
+        gap: 10,
+    },
+    botaoAcao: {
+        flex: 1,
+        paddingVertical: 10,
+    },
+});
 
 type Props = {
     token: string;
@@ -91,72 +110,65 @@ export default function SolicitacoesScreen({ token, aoAtualizarContagem }: Props
     };
 
     return (
-        <ScrollView>
-            <TouchableOpacity style={estilos.containerCriarNovoFuncionario} onPress={carregar}>
-                <Text style={{ textAlign: 'center', fontSize: 18, fontWeight: 'bold' }}>
+        <TelaRolavel contentContainerStyle={layout.conteudo}>
+            <Botao
+                variant="secundario"
+                onPress={carregar}
+                disabled={carregando}
+                style={layout.botaoAtualizar}
+            >
+                <Texto variant="botao" color="texto" textAlign="center">
                     {carregando ? 'Atualizando...' : 'Atualizar pedidos'}
-                </Text>
-            </TouchableOpacity>
+                </Texto>
+            </Botao>
 
             {lista.length === 0 && !carregando && (
-                <Text style={{ textAlign: 'center', color: 'gray', marginTop: 20 }}>
+                <Texto variant="corpo" color="textoFraco" textAlign="center" marginTop="l">
                     Nenhum pedido pendente.
-                </Text>
+                </Texto>
             )}
 
             {lista.map((pedido) => {
                 const emAndamento = agindo === pedido.id;
                 const bloqueado = agindo !== null;
                 return (
-                    <View
+                    <Cartao
                         key={pedido.id}
-                        style={{
-                            backgroundColor: 'white',
-                            marginHorizontal: 12,
-                            marginTop: 10,
-                            padding: 14,
-                            borderRadius: 10,
-                        }}
+                        variant="elevado"
+                        marginHorizontal="m"
+                        marginTop="s"
                     >
-                        <Text style={{ fontSize: 16, fontWeight: 'bold' }}>{pedido.nome}</Text>
-                        <Text style={{ color: 'gray' }}>
+                        <Texto variant="rotulo">{pedido.nome}</Texto>
+                        <Texto variant="legenda">
                             {pedido.usuario ? `@${pedido.usuario}` : 'conta Google'}
-                        </Text>
-                        <Text style={{ color: 'gray' }}>{pedido.email}</Text>
-                        {!!pedido.numero && <Text style={{ color: 'gray' }}>{pedido.numero}</Text>}
-                        <View style={{ flexDirection: 'row', marginTop: 10, gap: 10 }}>
-                            <TouchableOpacity
-                                style={{
-                                    flex: 1,
-                                    backgroundColor: bloqueado ? '#9e9e9e' : '#2e7d32',
-                                    padding: 10,
-                                    borderRadius: 8,
-                                }}
+                        </Texto>
+                        <Texto variant="legenda">{pedido.email}</Texto>
+                        {!!pedido.numero && <Texto variant="legenda">{pedido.numero}</Texto>}
+                        <Box flexDirection="row" marginTop="s" style={layout.linhaBotoes}>
+                            <Botao
+                                variant="primario"
                                 onPress={() => confirmar(pedido, 'aprovar')}
                                 disabled={bloqueado}
+                                style={layout.botaoAcao}
                             >
-                                <Text style={{ color: 'white', textAlign: 'center', fontWeight: 'bold' }}>
+                                <Texto variant="botao" textAlign="center">
                                     {emAndamento ? 'Aguarde...' : 'Aprovar'}
-                                </Text>
-                            </TouchableOpacity>
-                            <TouchableOpacity
-                                style={{
-                                    flex: 1,
-                                    backgroundColor: bloqueado ? '#9e9e9e' : '#c62828',
-                                    padding: 10,
-                                    borderRadius: 8,
-                                }}
+                                </Texto>
+                            </Botao>
+                            <Botao
+                                variant="perigo"
                                 onPress={() => confirmar(pedido, 'recusar')}
                                 disabled={bloqueado}
+                                style={layout.botaoAcao}
                             >
-                                <Text style={{ color: 'white', textAlign: 'center', fontWeight: 'bold' }}>
+                                <Texto variant="botao" color="superficie" textAlign="center">
                                     {emAndamento ? 'Aguarde...' : 'Recusar'}
-                                </Text>
-                            </TouchableOpacity>
-                        </View>
-                    </View>
+                                </Texto>
+                            </Botao>
+                        </Box>
+                    </Cartao>
                 );
             })}
-        </ScrollView>
+        </TelaRolavel>
     );
 }

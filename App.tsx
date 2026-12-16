@@ -1,16 +1,28 @@
 ﻿import React, { useState, useRef, useEffect } from 'react';
 import {
-    View,
-    Text,
-    TouchableOpacity,
     Modal,
     Animated,
     Dimensions,
     ActivityIndicator,
     Linking,
+    Pressable,
+    StyleSheet,
 } from 'react-native';
+import { useTheme } from '@shopify/restyle';
 
-import estilos from './estilos';
+import {
+    Botao,
+    BotaoIcone,
+    Box,
+    BoxAnimado,
+    Cartao,
+    Linha,
+    Tela,
+    Texto,
+} from './estilos';
+import type { Tema } from './estilos';
+import ProvedorTema, { usePreferenciaTema } from './tema';
+import type { PreferenciaTema } from './tema-preferencia';
 import HomeScreen from './screens/HomeScreen';
 import FuncionariosScreen from './screens/FuncionariosScreen';
 import CoordenadoresScreen from './screens/CoordenadoresScreen';
@@ -35,8 +47,71 @@ type Portao =
     | { estado: 'pronto' }
     | { estado: 'erro'; mensagem: string };
 type Redefinicao = { empresa: string; token: string };
+type DadosTema = {
+    preferenciaTema: PreferenciaTema;
+    aoMudarTema: (preferencia: PreferenciaTema) => Promise<void>;
+    tema: Tema;
+};
+type AcaoTema = (preferencia: PreferenciaTema) => Promise<void>;
 
 const LARGURA_MENU = Dimensions.get('window').width * 0.7;
+
+const layout = StyleSheet.create({
+    barraSuperior: {
+        height: 60,
+        flexDirection: 'row',
+        alignItems: 'center',
+        paddingHorizontal: 15,
+        paddingTop: 10,
+    },
+    menuContainer: {
+        position: 'absolute',
+        top: 0,
+        left: 0,
+        right: 0,
+        bottom: 0,
+        flexDirection: 'row',
+    },
+    overlayFundo: {
+        position: 'absolute',
+        top: 0,
+        left: 0,
+        right: 0,
+        bottom: 0,
+    },
+    overlayToque: {
+        flex: 1,
+    },
+    menuLateral: {
+        width: '70%',
+        paddingTop: 60,
+        paddingHorizontal: 20,
+        height: '100%',
+    },
+    itemMenu: {
+        paddingVertical: 15,
+        alignItems: 'flex-start',
+    },
+    botaoAcao: {
+        paddingVertical: 12,
+        paddingHorizontal: 30,
+        alignItems: 'center',
+    },
+    botaoModal: {
+        paddingVertical: 10,
+        paddingHorizontal: 10,
+        marginTop: 10,
+        alignItems: 'center',
+    },
+    modalContainer: {
+        flex: 1,
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+    modalCaixa: {
+        width: '90%',
+    },
+});
 
 /**
  * Extrair empresa e token de redefinição da URL que abriu o app.
@@ -61,6 +136,35 @@ function parametrosDoLink(url: string): Redefinicao | null {
 
     if (!valores.token) return null;
     return { empresa: (valores.empresa || '').trim().toUpperCase(), token: valores.token };
+}
+
+/**
+ * Ler o contexto de tema e entregar preferência, comando de troca e tokens ao conteúdo do app.
+ *
+ * @param {{ children: (dados: DadosTema) => React.ReactNode }} props Renderização com o tema resolvido.
+ * @returns {JSX.Element} Conteúdo renderizado com os dados do tema.
+ */
+function ConsumidorTema({ children }: { children: (dados: DadosTema) => React.ReactNode }) {
+    const { preferencia, aoMudarTema } = usePreferenciaTema();
+    const tema = useTheme<Tema>();
+    return <>{children({ preferenciaTema: preferencia, aoMudarTema, tema })}</>;
+}
+
+/**
+ * Mostrar um item do menu lateral com o rótulo e a linha divisória do tema.
+ *
+ * @param {{ rotulo: string; onPress: () => void }} props Texto do item e ação de toque.
+ * @returns {JSX.Element} Botão de texto seguido da linha divisória.
+ */
+function ItemMenu({ rotulo, onPress }: { rotulo: string; onPress: () => void }) {
+    return (
+        <>
+            <Botao variant="texto" onPress={onPress} style={layout.itemMenu}>
+                <Texto variant="corpo">{rotulo}</Texto>
+            </Botao>
+            <Linha />
+        </>
+    );
 }
 
 /**
@@ -200,7 +304,7 @@ export default function App() {
     };
 
     /** Escolher o que renderizar: redefinição de senha, login sem sessão ou a tela do menu. */
-    const renderizarTela = () => {
+    const renderizarTela = (preferenciaTema: PreferenciaTema, aoMudarTema: AcaoTema) => {
         if (redefinicao) {
             return (
                 <RedefinirSenhaScreen
@@ -218,14 +322,14 @@ export default function App() {
         switch (telaAtual) {
             case 'Home':
                 return (
-                    <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-                        <Text style={{ fontSize: 20, fontWeight: 'bold' }}>
+                    <Tela alignItems="center" justifyContent="center">
+                        <Texto variant="titulo" textAlign="center">
                             Bem-vindo(a), {sessao.nome}
-                        </Text>
-                        <Text style={{ color: 'gray', marginTop: 8 }}>
+                        </Texto>
+                        <Texto variant="corpo" color="textoSuave" marginTop="s">
                             Use o menu para navegar.
-                        </Text>
-                    </View>
+                        </Texto>
+                    </Tela>
                 );
             case 'Funcionarios':
                 return sessao.tipo === 'coordenador' ? (
@@ -247,146 +351,158 @@ export default function App() {
             case 'Coordenadas':
                 return sessao.tipo === 'coordenador' ? <CoordenadasScreen token={sessao.token} /> : null;
             case 'Usuario':
-                return <UsuarioScreen token={sessao.token} aoAtualizarNome={atualizarNomeSessao} />;
+                return (
+                    <UsuarioScreen
+                        token={sessao.token}
+                        aoAtualizarNome={atualizarNomeSessao}
+                        preferenciaTema={preferenciaTema}
+                        aoMudarTema={aoMudarTema}
+                    />
+                );
             default:
                 return null;
         }
     };
 
-    if (portao.estado === 'carregando') {
-        return (
-            <View style={{ flex: 1, backgroundColor: '#f0f0f0', alignItems: 'center', justifyContent: 'center' }}>
-                <ActivityIndicator size="large" color="#4285F4" />
-            </View>
-        );
-    }
+    /** Renderizar o portão ou o app com o menu lateral e o modal de saída no tema resolvido. */
+    const renderizarConteudo = (preferenciaTema: PreferenciaTema, aoMudarTema: AcaoTema, tema: Tema) => {
+        if (portao.estado === 'carregando') {
+            return (
+                <Tela alignItems="center" justifyContent="center">
+                    <ActivityIndicator size="large" color={tema.colors.primaria} />
+                </Tela>
+            );
+        }
 
-    if (portao.estado === 'erro') {
+        if (portao.estado === 'erro') {
+            return (
+                <Tela alignItems="center" justifyContent="center" padding="l">
+                    <Texto variant="subtitulo" color="texto" textAlign="center" marginBottom="s">
+                        Não foi possível falar com o servidor
+                    </Texto>
+                    <Texto variant="corpo" color="textoSuave" textAlign="center" marginBottom="l">
+                        {portao.mensagem}
+                    </Texto>
+                    <Botao variant="primario" onPress={tentarNovamente} style={layout.botaoAcao}>
+                        <Texto variant="botao" textAlign="center">
+                            Tentar novamente
+                        </Texto>
+                    </Botao>
+                </Tela>
+            );
+        }
+
         return (
-            <View
-                style={{
-                    flex: 1,
-                    backgroundColor: '#f0f0f0',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    padding: 24,
-                }}
-            >
-                <Text style={{ fontSize: 20, fontWeight: 'bold', marginBottom: 8 }}>
-                    Não foi possível falar com o servidor
-                </Text>
-                <Text style={{ color: 'gray', textAlign: 'center', marginBottom: 20 }}>
-                    {portao.mensagem}
-                </Text>
-                <TouchableOpacity
-                    style={{ backgroundColor: 'dodgerblue', paddingVertical: 12, paddingHorizontal: 30, borderRadius: 8 }}
-                    onPress={tentarNovamente}
-                >
-                    <Text style={{ color: 'white', fontWeight: 'bold' }}>Tentar novamente</Text>
-                </TouchableOpacity>
-            </View>
+            <Tela>
+                <Box style={layout.barraSuperior} backgroundColor="primaria">
+                    <BotaoIcone
+                        nome="menu"
+                        tamanho={26}
+                        cor="primariaTexto"
+                        acessibilidade="Abrir menu"
+                        onPress={abrirMenu}
+                        hitSlop={{ top: 10, bottom: 30, left: 10, right: 10 }}
+                    />
+                    <Texto variant="rotulo" color="primariaTexto" marginLeft="s">
+                        Klok
+                    </Texto>
+                </Box>
+
+                <Box flex={1}>{renderizarTela(preferenciaTema, aoMudarTema)}</Box>
+
+                {menuVisivel && (
+                    <Box style={layout.menuContainer}>
+                        <BoxAnimado
+                            testID="menu-overlay"
+                            style={[layout.overlayFundo, { opacity: opacidadeOverlay }]}
+                        >
+                            <Pressable style={layout.overlayToque} onPress={fecharMenu} />
+                        </BoxAnimado>
+
+                        <BoxAnimado
+                            testID="menu-lateral"
+                            backgroundColor="superficie"
+                            style={[layout.menuLateral, { transform: [{ translateX: posicaoMenu }] }]}
+                        >
+                            <Texto variant="subtitulo" color="texto" marginBottom="m">
+                                Menu
+                            </Texto>
+
+                            {sessao && (
+                                <Texto variant="corpo" color="textoSuave" marginBottom="s">
+                                    {sessao.nome}
+                                </Texto>
+                            )}
+
+                            <ItemMenu rotulo="Início" onPress={() => irPara('Home')} />
+
+                            {sessao?.tipo === 'coordenador' && (
+                                <ItemMenu rotulo="Funcionários" onPress={() => irPara('Funcionarios')} />
+                            )}
+
+                            {sessao?.tipo === 'coordenador' && (
+                                <ItemMenu rotulo="Coordenadores" onPress={() => irPara('Coordenadores')} />
+                            )}
+
+                            {sessao?.tipo === 'coordenador' && (
+                                <ItemMenu
+                                    rotulo={pendentes > 0 ? `Solicitações (${pendentes})` : 'Solicitações'}
+                                    onPress={() => irPara('Solicitacoes')}
+                                />
+                            )}
+
+                            {sessao?.tipo === 'coordenador' && (
+                                <ItemMenu
+                                    rotulo="Configuração de Coordenadas"
+                                    onPress={() => irPara('Coordenadas')}
+                                />
+                            )}
+
+                            {sessao && <ItemMenu rotulo="Bater o ponto" onPress={() => irPara('Bater o ponto')} />}
+
+                            {sessao && <ItemMenu rotulo="Usuário" onPress={() => irPara('Usuario')} />}
+
+                            {sessao && <ItemMenu rotulo="Sair" onPress={() => setModalSairVisivel(true)} />}
+                        </BoxAnimado>
+                    </Box>
+                )}
+
+                <Modal visible={modalSairVisivel} transparent={true} animationType="fade">
+                    <BoxAnimado style={layout.modalContainer}>
+                        <Cartao testID="modal-sair" variant="elevado" style={layout.modalCaixa}>
+                            <Texto variant="subtitulo" color="texto" textAlign="center" marginBottom="m">
+                                Tem certeza que deseja sair?
+                            </Texto>
+
+                            <Botao variant="perigo" onPress={confirmarSaida} style={layout.botaoModal}>
+                                <Texto variant="botao" color="superficie" textAlign="center">
+                                    Sim, sair
+                                </Texto>
+                            </Botao>
+
+                            <Botao
+                                variant="secundario"
+                                onPress={() => setModalSairVisivel(false)}
+                                style={layout.botaoModal}
+                            >
+                                <Texto variant="botao" color="texto" textAlign="center">
+                                    Cancelar
+                                </Texto>
+                            </Botao>
+                        </Cartao>
+                    </BoxAnimado>
+                </Modal>
+            </Tela>
         );
-    }
+    };
 
     return (
-        <View style={{ flex: 1, backgroundColor: '#f0f0f0' }}>
-            <View style={estilos.estilosMenuBarraSuperior}>
-                <TouchableOpacity onPress={abrirMenu} hitSlop={{ top: 10, bottom: 30, left: 10, right: 10 }}>
-                    <Text style={estilos.estilosMenuIconeMenu}>☰</Text>
-                </TouchableOpacity>
-                <Text style={estilos.estilosMenuTituloBarra}>Klok</Text>
-            </View>
-
-            <View style={{ flex: 1, backgroundColor: '#f0f0f0' }}>{renderizarTela()}</View>
-
-            {menuVisivel && (
-                <View style={estilos.estilosMenuOverlayContainer}>
-                    <Animated.View style={[estilos.estilosMenuOverlayFundo, { opacity: opacidadeOverlay }]}>
-                        <TouchableOpacity style={{ flex: 1 }} onPress={fecharMenu} activeOpacity={1} />
-                    </Animated.View>
-
-                    <Animated.View
-                        style={[estilos.estilosMenuLateral, { transform: [{ translateX: posicaoMenu }] }]}
-                    >
-                        <Text style={estilos.estilosMenuTituloMenu}>Menu</Text>
-
-                        {sessao && (
-                            <Text style={{ color: '#555', marginBottom: 10, paddingHorizontal: 20 }}>
-                                {sessao.nome}
-                            </Text>
-                        )}
-
-                        <TouchableOpacity style={estilos.estilosMenuItemMenu} onPress={() => irPara('Home')}>
-                            <Text style={estilos.estilosMenuTextoItemMenu}>Início</Text>
-                        </TouchableOpacity>
-
-                        {sessao?.tipo === 'coordenador' && (
-                            <TouchableOpacity style={estilos.estilosMenuItemMenu} onPress={() => irPara('Funcionarios')}>
-                                <Text style={estilos.estilosMenuTextoItemMenu}>Funcionários</Text>
-                            </TouchableOpacity>
-                        )}
-
-                        {sessao?.tipo === 'coordenador' && (
-                            <TouchableOpacity style={estilos.estilosMenuItemMenu} onPress={() => irPara('Coordenadores')}>
-                                <Text style={estilos.estilosMenuTextoItemMenu}>Coordenadores</Text>
-                            </TouchableOpacity>
-                        )}
-
-                        {sessao?.tipo === 'coordenador' && (
-                            <TouchableOpacity style={estilos.estilosMenuItemMenu} onPress={() => irPara('Solicitacoes')}>
-                                <Text style={estilos.estilosMenuTextoItemMenu}>
-                                    {pendentes > 0 ? `Solicitações (${pendentes})` : 'Solicitações'}
-                                </Text>
-                            </TouchableOpacity>
-                        )}
-
-                        {sessao?.tipo === 'coordenador' && (
-                            <TouchableOpacity style={estilos.estilosMenuItemMenu} onPress={() => irPara('Coordenadas')}>
-                                <Text style={estilos.estilosMenuTextoItemMenu}>Configuração de Coordenadas</Text>
-                            </TouchableOpacity>
-                        )}
-
-                        {sessao && (
-                            <TouchableOpacity style={estilos.estilosMenuItemMenu} onPress={() => irPara('Bater o ponto')}>
-                                <Text style={estilos.estilosMenuTextoItemMenu}>Bater o ponto</Text>
-                            </TouchableOpacity>
-                        )}
-
-                        {sessao && (
-                            <TouchableOpacity style={estilos.estilosMenuItemMenu} onPress={() => irPara('Usuario')}>
-                                <Text style={estilos.estilosMenuTextoItemMenu}>Usuário</Text>
-                            </TouchableOpacity>
-                        )}
-
-                        {sessao && (
-                            <TouchableOpacity
-                                style={estilos.estilosMenuItemMenu}
-                                onPress={() => setModalSairVisivel(true)}
-                            >
-                                <Text style={estilos.estilosMenuTextoItemMenu}>Sair</Text>
-                            </TouchableOpacity>
-                        )}
-                    </Animated.View>
-                </View>
-            )}
-
-            <Modal visible={modalSairVisivel} transparent={true} animationType="fade">
-                <View style={estilos.estilosModalSairOverlay}>
-                    <View style={estilos.estilosModalSairCaixa}>
-                        <Text style={estilos.estilosModalSairTextoPergunta}>
-                            Tem certeza que deseja sair?
-                        </Text>
-
-                        <TouchableOpacity style={estilos.botaoModalDeletar} onPress={confirmarSaida}>
-                            <Text style={estilos.estilosModalSairTextoBotaoSair}>Sim, sair</Text>
-                        </TouchableOpacity>
-
-                        <TouchableOpacity style={estilos.botaoModalFechar} onPress={() => setModalSairVisivel(false)}>
-                            <Text style={estilos.estilosModalSairTextoBotaoCancelar}>Cancelar</Text>
-                        </TouchableOpacity>
-                    </View>
-                </View>
-            </Modal>
-        </View>
+        <ProvedorTema>
+            <ConsumidorTema>
+                {({ preferenciaTema, aoMudarTema, tema }) =>
+                    renderizarConteudo(preferenciaTema, aoMudarTema, tema)
+                }
+            </ConsumidorTema>
+        </ProvedorTema>
     );
 }

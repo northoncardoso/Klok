@@ -1,13 +1,16 @@
 import React, { useState } from 'react';
-import {
-    TouchableOpacity,
-    View,
-    Text,
-    Modal,
-    TextInput
-} from 'react-native';
+import { Modal, StyleSheet } from 'react-native';
 
-import estilos, { COR_PLACEHOLDER } from "./estilos";
+import {
+    Botao,
+    BotaoIcone,
+    Box,
+    Campo,
+    Cartao,
+    Icone,
+    Linha,
+    Texto,
+} from './estilos';
 
 type CardFuncionarioProps = {
     id: number;
@@ -19,6 +22,25 @@ type CardFuncionarioProps = {
 };
 
 type TipoModal = "delete" | "editar" | "links";
+
+const layout = StyleSheet.create({
+    campo: {
+        marginBottom: 10,
+    },
+    botao: {
+        marginTop: 10,
+    },
+    modal: {
+        width: '90%',
+    },
+    avatar: {
+        width: 70,
+        height: 70,
+    },
+    lixeira: {
+        padding: 4,
+    },
+});
 
 /**
  * Mostrar o cartão de um funcionário com os três modais de deletar, editar e links.
@@ -80,95 +102,110 @@ function CardFuncionario({ id, nomeInicial, numeroInicial, emailInicial, aoDelet
 
             case "delete":
                 return (
-                    <View>
-                        <Text>Tem certeza que deseja deletar?</Text>
-                        <TouchableOpacity style={estilos.botaoModalDeletar} onPress={deletarFuncionario}>
-                            <Text style={estilos.botaoModalTexto}>Sim, deletar</Text>
-                        </TouchableOpacity>
-                    </View>
+                    <Box>
+                        <Texto variant="corpo">Tem certeza que deseja deletar?</Texto>
+                        <Botao
+                            variant="perigo"
+                            onPress={deletarFuncionario}
+                            style={layout.botao}
+                        >
+                            <Texto variant="botao" color="superficie" textAlign="center">
+                                Sim, deletar
+                            </Texto>
+                        </Botao>
+                    </Box>
                 );
 
             case "editar":
                 return (
-                    <View>
-                        <Text>Editar Informacoes</Text>
-                        <TextInput
+                    <Box>
+                        <Texto variant="rotulo" marginBottom="s">Editar Informacoes</Texto>
+                        <Campo
+                            variant="padrao"
                             placeholder="Nome"
-                            placeholderTextColor={COR_PLACEHOLDER}
                             value={nomeFuncionario}
                             onChangeText={setNomeFuncionario}
-                            style={estilos.input}
+                            style={layout.campo}
                             keyboardType="default"
                         />
-                        <TextInput
+                        <Campo
+                            variant="padrao"
                             placeholder="Número"
-                            placeholderTextColor={COR_PLACEHOLDER}
                             value={numero}
                             onChangeText={setNumero}
-                            style={estilos.input}
+                            style={layout.campo}
                             keyboardType="phone-pad"
                         />
-                        <TextInput
+                        <Campo
+                            variant="padrao"
                             placeholder="Email"
-                            placeholderTextColor={COR_PLACEHOLDER}
                             value={emailFuncionario}
                             onChangeText={setEmailFuncionario}
-                            style={estilos.input}
+                            style={layout.campo}
                             keyboardType="email-address"
                         />
-                        <TouchableOpacity style={estilos.botaoModalSalvar} onPress={salvarEdicao}>
-                            <Text>Salvar</Text>
-                        </TouchableOpacity>
-                    </View>
+                        <Botao
+                            variant="primario"
+                            onPress={salvarEdicao}
+                            style={layout.botao}
+                        >
+                            <Texto variant="botao" textAlign="center">Salvar</Texto>
+                        </Botao>
+                    </Box>
                 );
 
             case "links":
                 return (
-                    <View>
-                        <Text>Links relacionados ao funcionario:</Text>
+                    <Box>
+                        <Texto variant="corpo" marginBottom="s">
+                            Links relacionados ao funcionario:
+                        </Texto>
 
                         {editandoLinks ? (
                             <>
-                                <TextInput
+                                <Campo
+                                    variant="padrao"
                                     placeholder="LinkedIn"
-                                    placeholderTextColor={COR_PLACEHOLDER}
                                     value={linkedin}
                                     onChangeText={setLinkedin}
-                                    style={estilos.input}
+                                    style={layout.campo}
                                     keyboardType="url"
                                 />
-                                <TextInput
+                                <Campo
+                                    variant="padrao"
                                     placeholder="GitHub"
-                                    placeholderTextColor={COR_PLACEHOLDER}
                                     value={github}
                                     onChangeText={setGitHub}
-                                    style={estilos.input}
+                                    style={layout.campo}
                                     keyboardType="url"
                                 />
-                                <TextInput
+                                <Campo
+                                    variant="padrao"
                                     placeholder="Portfolio"
-                                    placeholderTextColor={COR_PLACEHOLDER}
                                     value={portfolio}
                                     onChangeText={setPortfolio}
-                                    style={estilos.input}
+                                    style={layout.campo}
                                     keyboardType="url"
                                 />
                             </>
                         ) : (
                             <>
-                                <Text>- LinkedIn: {linkedin || "(nao informado)"}</Text>
-                                <Text>- GitHub: {github || "(nao informado)"}</Text>
-                                <Text>- Portfolio: {portfolio || "(nao informado)"}</Text>
+                                <Texto variant="legenda">- LinkedIn: {linkedin || "(nao informado)"}</Texto>
+                                <Texto variant="legenda">- GitHub: {github || "(nao informado)"}</Texto>
+                                <Texto variant="legenda">- Portfolio: {portfolio || "(nao informado)"}</Texto>
                             </>
                         )}
 
-                        <TouchableOpacity
-                            style={estilos.botaoModalSalvar}
+                        <Botao
+                            variant="primario"
                             onPress={() => setEditandoLinks(!editandoLinks)}
+                            style={layout.botao}
                         >
-                            <Text>{editandoLinks ? "Salvar Links" : "Editar Links"}</Text>
-                        </TouchableOpacity>
-                    </View>
+                            <Texto variant="botao" textAlign="center">
+                                {editandoLinks ? "Salvar Links" : "Editar Links"}
+                            </Texto>
+                        </Botao>
+                    </Box>
                 );
 
             default:
@@ -177,54 +214,62 @@ function CardFuncionario({ id, nomeInicial, numeroInicial, emailInicial, aoDelet
     };
 
     return (
-        <View>
+        <Box>
             <Modal visible={modalVisivel} transparent={true} animationType="slide">
-                <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
-                    <View style={{ backgroundColor: 'white', padding: 20, borderRadius: 10, width: "90%" }}>
+                <Box flex={1} justifyContent="center" alignItems="center">
+                    <Cartao variant="elevado" style={layout.modal}>
                         {renderizarTipoModal()}
-                        <TouchableOpacity style={estilos.botaoModalFechar} onPress={fecharModal}>
-                            <Text>Fechar</Text>
-                        </TouchableOpacity>
-                    </View>
-                </View>
+                        <Botao
+                            variant="secundario"
+                            onPress={fecharModal}
+                            style={layout.botao}
+                        >
+                            <Texto variant="botao" color="texto" textAlign="center">
+                                Fechar
+                            </Texto>
+                        </Botao>
+                    </Cartao>
+                </Box>
             </Modal>
 
-            <View style={estilos.containerAbsolutoFuncionario}>
-                <View style={estilos.containerCima}>
-                    <View style={estilos.containerImg}>
-                        <View style={estilos.circuloImg}>
-                            <View style={estilos.img} />
-                            <View style={estilos.corpoImg} />
-                        </View>
-                    </View>
+            <Cartao variant="elevado" width="90%" alignSelf="center" margin="m">
+                <Box flexDirection="row" alignItems="center" justifyContent="space-around">
+                    <Box
+                        style={layout.avatar}
+                        borderRadius="circulo"
+                        backgroundColor="fundo"
+                        alignItems="center"
+                        justifyContent="center"
+                    >
+                        <Icone nome="person" tamanho={36} cor="textoSuave" />
+                    </Box>
 
-                    <View style={[estilos.containerTexto, estilos.textoColumn]}>
-                        <Text style={estilos.textoBold}>{nomeFuncionario}</Text>
-                        <Text style={{ color: "gray" }}>-- {numero}</Text>
-                        <Text style={{ color: "gray" }}>-- {emailFuncionario}</Text>
-                    </View>
+                    <Box flex={1} marginLeft="s" justifyContent="center">
+                        <Texto variant="rotulo">{nomeFuncionario}</Texto>
+                        <Texto variant="legenda">-- {numero}</Texto>
+                        <Texto variant="legenda">-- {emailFuncionario}</Texto>
+                    </Box>
+                </Box>
 
-                </View>
+                <Linha marginVertical="s" marginHorizontal="s" />
 
-                <View style={estilos.linhaDivisao} />
-
-                <View style={estilos.containerBaixo}>
-                    <TouchableOpacity style={estilos.botaoLixeira} onPress={() => abrirModal("delete")}>
-                        <View style={estilos.lixeira}>
-                            <View style={estilos.tampa} />
-                            <View style={estilos.cabo} />
-                            <View style={estilos.corpoLixera} />
-                        </View>
-                    </TouchableOpacity>
-                    <TouchableOpacity onPress={() => abrirModal("editar")}>
-                        <Text style={{ color: "dodgerblue", fontSize: 18, fontWeight: "bold" }}>Editar</Text>
-                    </TouchableOpacity>
-                    <TouchableOpacity onPress={() => abrirModal("links")}>
-                        <Text style={{ color: "dodgerblue", fontSize: 18, fontWeight: "bold" }}>Link</Text>
-                    </TouchableOpacity>
-                </View>
-            </View>
-        </View>
+                <Box flexDirection="row" justifyContent="space-around" alignItems="center">
+                    <BotaoIcone
+                        nome="trash-outline"
+                        cor="erro"
+                        acessibilidade="Deletar funcionário"
+                        onPress={() => abrirModal("delete")}
+                        style={layout.lixeira}
+                    />
+                    <Botao variant="texto" onPress={() => abrirModal("editar")}>
+                        <Texto variant="rotulo" color="primaria">Editar</Texto>
+                    </Botao>
+                    <Botao variant="texto" onPress={() => abrirModal("links")}>
+                        <Texto variant="rotulo" color="primaria">Link</Texto>
+                    </Botao>
+                </Box>
+            </Cartao>
+        </Box>
     );
 }
 

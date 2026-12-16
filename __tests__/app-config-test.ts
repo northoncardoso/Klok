@@ -10,3 +10,14 @@ test('o plugin de localização usa a permissão de primeiro plano', () => {
     );
     expect(plugin[1].locationAlwaysAndWhenInUsePermission).toBeUndefined();
 });
+
+test('o plugin de propriedades de build permite trafego http no android', () => {
+    const plugin = (app.expo.plugins as unknown as unknown[]).find(
+        (item) => Array.isArray(item) && item[0] === 'expo-build-properties'
+    );
+
+    expect(plugin).toBeDefined();
+    expect((plugin as unknown[])[1]).toEqual({
+        android: { usesCleartextTraffic: true },
+    });
+});
